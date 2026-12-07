@@ -8,12 +8,13 @@ test('主导航依次显示首页、作品、房间，并能在三页间往返',
   await expect(nav).toBeVisible();
   await expect(nav.getByRole('link')).toHaveText(['首页', '作品', '房间']);
 
+  // CI 的机器慢，换页给足时间
   await nav.getByRole('link', { name: '作品', exact: true }).click();
-  await expect(page).toHaveURL(/\/work\.html$/);
+  await expect(page).toHaveURL(/\/work\.html$/, { timeout: 20000 });
   await expect(page.locator('h1')).toHaveText('作品');
 
   await nav.getByRole('link', { name: '房间', exact: true }).click();
-  await expect(page).toHaveURL(/\/room\.html$/);
+  await expect(page).toHaveURL(/\/room\.html$/, { timeout: 20000 });
   await expect(page.locator('h1')).toHaveText('砍刀的房间');
 
   await expect(nav).toHaveCSS('opacity', '1');

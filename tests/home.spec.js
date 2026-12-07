@@ -207,6 +207,8 @@ test('减少动效模式下通过 axe 的 WCAG A／AA 检查', async ({ page }) 
       await page.goto(`/#${id}`);
       await expect(page.locator(`#${id}`)).toBeInViewport();
     }
+    // 顶栏换页时颜色有一小段过渡，等它停下来再查对比度
+    await page.waitForTimeout(800);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
       .analyze();
