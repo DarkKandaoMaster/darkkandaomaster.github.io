@@ -21,11 +21,10 @@
 - 首页壁纸、Q 版大头、相册里的图（`assets/img/kd/`）：用户提供，其中一部分是 AI 生成的图和生图记录的截图。壁纸里原有的纸飞机抠掉后单独存成 `plane.webp`，由页面让它飞起来；`hero-fill-left.png`、`hero-fill-top.png` 是从壁纸最左一列、最上一行取的边缘条，窗口比图片宽或高时用来把天空接出去。
 - 首页「AI 对我的评价」的两张长图（`sum-opus.webp`、`sum-gpt.webp`）：用户让 Claude 和 GPT 读自己的工作区后写的总结的截图，敏感内容已由用户打码。
 - 网站图标（favicon.ico / favicon.png / apple-touch-icon.png）：用户提供的 AI 生成头像（原图在 private/favicon-原图.png），2026-11-03 起暂用，后续可能换。
-- 海报与 LineHush 截图里的风景图：用户自己的游戏截图，已裁掉游戏 UID。
+- 房间墙上的三张海报：用户自己的游戏截图，已裁掉游戏 UID。
 - QuickSay 截图、图标，LineHush 图标：取自各自的仓库。
-- LineHush 截图：用 LineHush 的前端加示例内容截取。
 - 房间截图（`kd/room-fallback.webp`）、分享图（`social-preview.png`，首页首屏）：由本站页面生成。
-- 首页的用量热力图：数据来自用户本地 Claude Code 会话的用量统计，页面用脚本画成格子；禁用脚本时显示统计截图 `ai-usage-heatmap.webp`（`.png` 是同一张图）。
+- 首页的用量热力图：数据来自用户本地 Claude Code 会话的用量统计，页面用脚本画成格子；禁用脚本时显示统计截图 `ai-usage-heatmap.webp`。
 - 所有图片都已去除 EXIF、XMP 等元数据。
 
 ## 字体与库
