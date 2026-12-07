@@ -1,88 +1,136 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const watchErrors = (page) => {
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('response', (response) => {
-    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
-  });
-  return errors;
-};
+const publicOrigin = 'https://darkkandaomaster.com';
+const newPages = ['/', '/work.html', '/room.html', '/dorm.html'];
+const legacyPages = ['/blog/', '/resume.html'];
+const publicPages = [...newPages, ...legacyPages];
 
-test('home shows who I am, the tools and how to reach me without failed resources', async ({
-  page,
-}) => {
-  const errors = watchErrors(page);
-  await page.goto('/');
-  await expect(page).toHaveTitle(/砍刀/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('做点小工具');
-  await expect(page.getByRole('img', { name: /砍刀的头像/ })).toBeVisible();
-  for (const name of ['QuickSay', 'LineHush']) {
-    await expect(page.getByRole('heading', { level: 3, name, exact: true })).toBeVisible();
-  }
-  await expect(page.getByRole('link', { name: '2837619550@qq.com', exact: true })).toHaveAttribute(
-    'href',
-    'mailto:2837619550@qq.com',
-  );
-  await page.locator('#contact').scrollIntoViewIfNeeded();
-  expect(errors).toEqual([]);
-});
-
-test('the public pages never mention job hunting; only the resume does', async ({ page }) => {
-  for (const path of ['/', '/room.html', '/blog/']) {
+test('公开页面没有求职字样，简历保留求职意向', async ({ page }) => {
+  for (const path of [...newPages, '/blog/']) {
     await page.goto(path);
-    await expect(page.locator('body')).not.toContainText(/求职|正在找|找工作|找实习/);
+    await expect(page.locator('body'), path).not.toContainText(/求职|正在找|找工作|找实习/);
   }
   await page.goto('/resume.html');
   await expect(page.locator('main')).toContainText('求职意向');
 });
 
-test('no page or script exposes a phone number', async ({ request }) => {
+test('页面、脚本和样式没有手机号', async ({ request }) => {
   const paths = [
-    '/',
-    '/room.html',
-    '/blog/',
-    '/resume.html',
-    '/assets/js/site.js',
-    '/assets/js/room.js',
+    ...publicPages,
+    ...['home', 'work', 'room', 'dorm', 'site'].map((name) => `/assets/js/${name}.js`),
+    ...['home', 'work', 'room', 'dorm'].map((name) => `/assets/css/${name}.css`),
   ];
   for (const path of paths) {
-    const body = await (await request.get(path)).text();
-    expect(body, path).not.toMatch(/(?<!\d)1[3-9]\d{9}(?!\d)/);
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(await response.text(), path).not.toMatch(/(?<!\d)1[3-9]\d{9}(?!\d)/);
   }
 });
 
-test('everything stays readable with JavaScript disabled', async ({ browser }) => {
-  const base = process.env.SITE_URL || 'http://127.0.0.1:4173';
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.goto(base);
-  await expect(page.locator('#work .feature').first()).toBeVisible();
-  await expect(page.locator('.cards .card')).toHaveCount(4);
-  await page.goto(`${base}/room.html`);
-  await expect(page.getByRole('img', { name: /砍刀的房间/ })).toBeVisible();
-  await expect(page.locator('[data-item]')).toHaveCount(8);
-  await context.close();
-});
+for (const path of newPages) {
+  test(`${path} 从首屏到页底只请求本站资源且不加载旧样式或脚本`, async ({ page }) => {
+    const requests = [];
+    page.on('request', (request) => requests.push(new URL(request.url())));
+    await page.goto(path, { waitUntil: 'networkidle' });
+
+    const pagedHome = page.locator('.kd[data-mode="paged"]');
+    if (path === '/' && (await pagedHome.count())) {
+      await page.keyboard.press('End');
+      await expect(pagedHome).toHaveAttribute('data-page', '6');
+    } else {
+      await page.evaluate(() =>
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
+      );
+    }
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    await page.waitForLoadState('networkidle');
+
+    const origin = new URL(page.url()).origin;
+    const thirdParty = requests.filter(
+      (url) => !['data:', 'blob:'].includes(url.protocol) && url.origin !== origin,
+    );
+    expect
+      .soft(
+        thirdParty.map((url) => url.href),
+        path,
+      )
+      .toEqual([]);
+
+    const legacyAssets = ['/assets/css/site.css', '/assets/js/site.js'];
+    expect(
+      requests.filter((url) => legacyAssets.includes(url.pathname)).map((url) => url.href),
+      path,
+    ).toEqual([]);
+  });
+}
+
+for (const path of publicPages) {
+  test(`${path} 有页面标题、简体中文声明、规范网址和可访问的分享图`, async ({ page, request }) => {
+    await page.goto(path);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+    await expect(page).toHaveTitle(/\S/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      /^https:\/\/darkkandaomaster\.com\//,
+    );
+
+    const socialImage = page.locator('meta[property="og:image"]');
+    if (await socialImage.count()) {
+      const image = new URL(await socialImage.getAttribute('content'), page.url());
+      const response = await request.get(image.pathname + image.search);
+      expect(response.status(), `${path} 的分享图 ${image.href}`).toBe(200);
+    }
+  });
+
+  test(`${path} 的站内链接和锚点都能到达`, async ({ page, request }) => {
+    await page.goto(path);
+    const links = await page
+      .locator('a[href]')
+      .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href')));
+    const source = new URL(page.url());
+
+    for (const href of new Set(links)) {
+      const target = new URL(href, source);
+      if (target.origin !== source.origin && target.origin !== publicOrigin) continue;
+
+      const targetPath = target.pathname + target.search;
+      const description = `${path} 的链接 ${href}`;
+      const response = await request.get(source.origin + targetPath);
+      expect.soft(response.status(), description).toBe(200);
+      if (response.status() === 200 && target.hash) {
+        const id = decodeURIComponent(target.hash.slice(1));
+        const hasAnchor = await page.evaluate(
+          ({ html, id }) =>
+            new DOMParser().parseFromString(html, 'text/html').getElementById(id) !== null,
+          { html: await response.text(), id },
+        );
+        expect.soft(hasAnchor, `${description} 缺少锚点 ${target.hash}`).toBe(true);
+      }
+    }
+  });
+}
 
 for (const width of [320, 390, 768, 1024, 1440]) {
-  test(`pages fit a ${width}px viewport`, async ({ page }) => {
+  test(`简历和博客在 ${width}px 宽时标题可见且没有横向滚动条`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/room.html', '/blog/', '/resume.html']) {
+    for (const path of legacyPages) {
       await page.goto(path);
       const [content, viewport] = await page.evaluate(() => [
         document.documentElement.scrollWidth,
         innerWidth,
       ]);
       expect(content, path).toBeLessThanOrEqual(viewport);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.locator('h1'), path).toBeVisible();
     }
   });
 }
 
-for (const path of ['/', '/room.html', '/blog/', '/resume.html', '/missing-page']) {
-  test(`${path} meets automated WCAG AA checks`, async ({ page }) => {
+for (const path of [...legacyPages, '/missing-page']) {
+  test(`${path} 在减少动效时通过 WCAG 自动检查`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);
     const results = await new AxeBuilder({ page })

@@ -10,7 +10,9 @@
     />
     <meta name="theme-color" content="#1C1A1F" />
     <link rel="canonical" href="https://darkkandaomaster.com/room.html" />
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon.ico" sizes="any" />
+    <link rel="icon" href="assets/favicon.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <meta property="og:title" content="砍刀的房间" />
     <meta
       property="og:description"
@@ -21,107 +23,446 @@
       content="https://darkkandaomaster.com/assets/img/social-preview.png"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="assets/css/site.css" />
+    <link rel="preload" href="assets/img/kd/room-fallback.webp" as="image" />
+    <link
+      rel="preload"
+      href="assets/fonts/kandao-song.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="assets/css/room.css" />
     <script type="importmap">
       { "imports": { "three": "./assets/vendor/three/three.module.min.js" } }
     </script>
-    <script>
-      document.documentElement.classList.add('js');
-    </script>
   </head>
-  <body class="room-page">
-    <a class="skip-link" href="#room-panel">跳到物件列表</a>
-
-    <header class="topbar is-dark">
-      <div class="topbar-inner">
-        <p class="clock" aria-label="砍刀所在地的当前时间">
-          <span class="clock-dot" aria-hidden="true"></span><span>湖州</span>
-          <time class="clock-time" data-clock>--:--</time>
-        </p>
-        <nav class="nav" aria-label="主导航">
-          <a href="./#about"><span class="nav-num">01</span>关于</a>
-          <a href="./#work"><span class="nav-num">02</span>作品</a>
-          <a href="room.html" aria-current="page"><span class="nav-num">03</span>房间</a>
-          <a href="blog/"><span class="nav-num">04</span>博客</a>
-        </nav>
-        <a class="topbar-contact" href="./#contact"
-          >聊一聊<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg
-        ></a>
-      </div>
-    </header>
-
-    <main class="room" id="main">
-      <div class="stage" data-stage>
-        <canvas class="stage-canvas" data-canvas aria-hidden="true"></canvas>
-        <div class="hotspots" data-hotspots></div>
-
-        <figure class="stage-fallback" data-fallback>
-          <img
-            src="assets/img/room.jpg"
-            width="1600"
-            height="1000"
-            alt="砍刀的房间：书桌上有显示器、日记本、亚克力立牌和一台亮着灯的电脑，墙上挂着三张风景海报，左边是夜晚的窗户。"
-          />
-          <figcaption data-fallback-text>
-            这是房间的截图。你的浏览器暂时不能显示 3D，可以用右边的列表逛一逛。
-          </figcaption>
-        </figure>
-
-        <div class="loader" data-loader role="status">
-          <span class="loader-spark" aria-hidden="true">✳</span>
-          <span data-loader-text>正在搬家具…</span>
-        </div>
-
-        <p class="stage-hint" data-hint>拖动转视角 · 滚轮缩放 · 点物件看看</p>
-      </div>
-
-      <aside class="panel" id="room-panel" aria-labelledby="room-title">
-        <p class="panel-no">03 / ROOM</p>
-        <h1 id="room-title" class="panel-title">砍刀的房间<span class="dot">.</span></h1>
-        <p class="panel-lead">屋里的每样东西，都对应网站的一个板块。</p>
-
-        <section class="panel-card" data-detail aria-live="polite">
-          <p class="panel-card-no" data-detail-no>01</p>
-          <h2 data-detail-title>显示器</h2>
-          <p data-detail-desc>
-            屏幕上开着 QuickSay。常用的话和 AI 提示词都存在里面，按 Ctrl+Shift+V 就能呼出来。
-          </p>
-          <a class="btn btn-apricot" data-detail-link href="./#work">去看 QuickSay</a>
-        </section>
-
-        <ol class="panel-list" data-list>
-          <li>
-            <a href="./#work" data-item="monitor"><span>01</span>显示器<em>QuickSay</em></a>
-          </li>
-          <li>
-            <a href="./#work" data-item="diary"><span>02</span>日记本<em>LineHush</em></a>
-          </li>
-          <li>
-            <a href="./#work" data-item="shelf"><span>03</span>书架<em>Skills</em></a>
-          </li>
-          <li>
-            <a href="./#about" data-item="laptop"><span>04</span>不关机的电脑<em>最近</em></a>
-          </li>
-          <li>
-            <a href="./" data-item="standee"><span>05</span>亚克力立牌<em>首页</em></a>
-          </li>
-          <li>
-            <a href="./#scripts" data-item="keyboard"><span>06</span>键盘<em>脚本</em></a>
-          </li>
-          <li>
-            <a href="assets/img/poster-sunset.jpg" data-item="posters"
-              ><span>07</span>墙上的海报<em>—</em></a
+  <body>
+    <main class="kd">
+      <h1 class="visually-hidden">砍刀的房间</h1>
+      <div class="kd-navwrap" data-navwrap="">
+        <nav class="kd-nav" aria-label="主导航">
+          <span class="kd-nav-bubble" data-nav-bubble="" aria-hidden="true"></span>
+          <a href="./">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
             >
-          </li>
-          <li>
-            <a href="./#contact" data-item="window"><span>08</span>窗户<em>联系</em></a>
-          </li>
-        </ol>
-      </aside>
-    </main>
+              <path d="M3.5 11.2 12 4l8.5 7.2"></path>
+              <path d="M5.8 9.8V20h12.4V9.8"></path>
+              <path d="M10 20v-5.6h4V20"></path>
+            </svg>
+            <span>首页</span>
+          </a>
+          <a href="work.html">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3.5" y="4" width="7.2" height="7.2" rx="1.6"></rect>
+              <rect x="13.3" y="4" width="7.2" height="7.2" rx="1.6"></rect>
+              <rect x="3.5" y="13.6" width="7.2" height="7.2" rx="1.6"></rect>
+              <path d="M16.9 13.6v7.2M13.3 17.2h7.2"></path>
+            </svg>
+            <span>作品</span>
+          </a>
+          <a href="room.html" aria-current="page">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 20.5V5.2c0-.9.7-1.7 1.7-1.7h8.6c1 0 1.7.8 1.7 1.7v15.3"></path>
+              <path d="M3.5 20.5h17"></path>
+              <path d="M14.2 12.3v1.6"></path>
+            </svg>
+            <span>房间</span>
+          </a>
+        </nav>
+      </div>
 
-    <script src="assets/js/site.js" defer></script>
+      <div class="rm-stage" data-stage>
+        <canvas data-canvas aria-hidden="true"></canvas>
+        <template data-amb>
+          <div class="rm-amb" aria-hidden="true">
+            <i
+              class="rm-glow rm-breathe"
+              style="--w: 19; --h: 25; --c: rgba(168, 198, 255, 0); --dur: 6.4s"
+            ></i>
+            <i
+              class="rm-glow rm-breathe"
+              style="--w: 6.5; --h: 7.5; --c: rgba(130, 196, 255, 0.26); --dur: 4.6s; --dl: -1.8s"
+            ></i>
+            <i
+              class="rm-glow rm-flicker"
+              style="--w: 9; --h: 11; --c: rgba(255, 168, 88, 0.34)"
+            ></i>
+            <i
+              class="rm-glow rm-flicker"
+              style="--w: 13; --h: 7; --c: rgba(255, 186, 110, 0.26); animation-delay: -2.4s"
+            ></i>
+            <i
+              class="rm-glow rm-breathe"
+              style="--w: 9; --h: 9; --c: rgba(255, 120, 60, 0.22); --dur: 8s; --dl: -3s"
+            ></i>
+
+            <svg class="rm-crack" viewBox="0 0 1440 900" preserveAspectRatio="none">
+              <polyline
+                class="rm-crack-soft"
+                fill="none"
+                stroke="#BFDCFF"
+                stroke-width="8"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                opacity="0.42"
+              ></polyline>
+              <polyline
+                class="rm-crack-core"
+                fill="none"
+                stroke="#E8F3FF"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                opacity="0.8"
+              ></polyline>
+              <ellipse class="rm-crack-soft" rx="70" ry="7" fill="#9EC6FF" opacity="0.26"></ellipse>
+              <ellipse class="rm-crack-soft" rx="66" ry="5" fill="#9EC6FF" opacity="0.18"></ellipse>
+            </svg>
+
+            <div class="rm-doorlight">
+              <i
+                class="rm-glow rm-breathe"
+                style="--w: 12; --h: 48; --c: rgba(226, 240, 255, 0.34); --dur: 5.2s"
+              ></i>
+              <i
+                class="rm-glow rm-breathe"
+                style="--w: 30; --h: 15; --c: rgba(196, 222, 255, 0.26); --dur: 5.2s; --dl: -1.3s"
+              ></i>
+            </div>
+          </div>
+        </template>
+        <div class="rm-vig" aria-hidden="true"></div>
+        <div class="rm-focus" data-focus aria-hidden="true"></div>
+        <div data-hots>
+          <a class="rm-hot rm-door" data-hot="door" href="dorm.html" aria-label="门">
+            <span class="rm-dot" aria-hidden="true"></span>
+            <span class="rm-tip" aria-hidden="true"
+              ><span class="rm-tip-in"><i class="rm-lamp"></i>推门</span></span
+            >
+          </a>
+          <button
+            class="rm-hot"
+            data-hot="shelf"
+            type="button"
+            aria-expanded="false"
+            aria-controls="rm-card"
+            aria-label="书架"
+          >
+            <span class="rm-dot" aria-hidden="true"></span>
+            <span class="rm-tip" aria-hidden="true"
+              ><span class="rm-tip-in"><i class="rm-lamp"></i>书架</span></span
+            >
+          </button>
+          <button
+            class="rm-hot"
+            data-hot="window"
+            type="button"
+            aria-expanded="false"
+            aria-controls="rm-card"
+            aria-label="窗户"
+          >
+            <span class="rm-dot" aria-hidden="true"></span>
+            <span class="rm-tip" aria-hidden="true"
+              ><span class="rm-tip-in"><i class="rm-lamp"></i>窗户</span></span
+            >
+          </button>
+          <button
+            class="rm-hot"
+            data-hot="poster1"
+            type="button"
+            aria-expanded="false"
+            aria-controls="rm-card"
+            aria-label="墙上的相框"
+          >
+            <span class="rm-dot" aria-hidden="true"></span>
+            <span class="rm-tip" aria-hidden="true"
+              ><span class="rm-tip-in"><i class="rm-lamp"></i>墙上的相框</span></span
+            >
+          </button>
+          <button
+            class="rm-hot"
+            data-hot="poster2"
+            type="button"
+            aria-expanded="false"
+            aria-controls="rm-card"
+            aria-label="墙上的相框"
+          >
+            <span class="rm-dot" aria-hidden="true"></span>
+            <span class="rm-tip" aria-hidden="true"
+              ><span class="rm-tip-in"><i class="rm-lamp"></i>墙上的相框</span></span
+            >
+          </button>
+          <button
+            class="rm-hot"
+            data-hot="poster3"
+            type="button"
+            aria-expanded="false"
+            aria-controls="rm-card"
+            aria-label="墙上的相框"
+          >
+            <span class="rm-dot" aria-hidden="true"></span>
+            <span class="rm-tip" aria-hidden="true"
+              ><span class="rm-tip-in"><i class="rm-lamp"></i>墙上的相框</span></span
+            >
+          </button>
+          <button
+            class="rm-hot"
+            data-hot="monitor"
+            type="button"
+            aria-expanded="false"
+            aria-controls="rm-card"
+            aria-label="显示器"
+          >
+            <span class="rm-dot" aria-hidden="true"></span>
+            <span class="rm-tip" aria-hidden="true"
+              ><span class="rm-tip-in"><i class="rm-lamp"></i>显示器</span></span
+            >
+          </button>
+          <button
+            class="rm-hot"
+            data-hot="laptop"
+            type="button"
+            aria-expanded="false"
+            aria-controls="rm-card"
+            aria-label="不关机的电脑"
+          >
+            <span class="rm-dot" aria-hidden="true"></span>
+            <span class="rm-tip" aria-hidden="true"
+              ><span class="rm-tip-in"><i class="rm-lamp"></i>不关机的电脑</span></span
+            >
+          </button>
+          <button
+            class="rm-hot"
+            data-hot="standee"
+            type="button"
+            aria-expanded="false"
+            aria-controls="rm-card"
+            aria-label="亚克力立牌"
+          >
+            <span class="rm-dot" aria-hidden="true"></span>
+            <span class="rm-tip" aria-hidden="true"
+              ><span class="rm-tip-in"><i class="rm-lamp"></i>亚克力立牌</span></span
+            >
+          </button>
+          <button
+            class="rm-hot"
+            data-hot="keyboard"
+            type="button"
+            aria-expanded="false"
+            aria-controls="rm-card"
+            aria-label="键盘"
+          >
+            <span class="rm-dot" aria-hidden="true"></span>
+            <span class="rm-tip" aria-hidden="true"
+              ><span class="rm-tip-in"><i class="rm-lamp"></i>键盘</span></span
+            >
+          </button>
+          <button
+            class="rm-hot"
+            data-hot="diary"
+            type="button"
+            aria-expanded="false"
+            aria-controls="rm-card"
+            aria-label="日记本"
+          >
+            <span class="rm-dot" aria-hidden="true"></span>
+            <span class="rm-tip" aria-hidden="true"
+              ><span class="rm-tip-in"><i class="rm-lamp"></i>日记本</span></span
+            >
+          </button>
+        </div>
+      </div>
+
+      <aside class="rm-card" id="rm-card" data-card="" aria-labelledby="rm-card-title" hidden>
+        <button type="button" class="rm-x" data-x="" aria-label="收起">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12"></path>
+            <path d="M18 6 6 18"></path>
+          </svg>
+        </button>
+        <div class="rm-card-heading">
+          <img
+            data-icon="monitor"
+            src="assets/img/kd/quicksay-icon.png"
+            loading="lazy"
+            decoding="async"
+            hidden
+            alt=""
+            width="40"
+            height="40"
+          />
+          <img
+            data-icon="diary"
+            src="assets/img/kd/linehush-icon.png"
+            loading="lazy"
+            decoding="async"
+            hidden
+            alt=""
+            width="40"
+            height="40"
+          />
+          <h2 id="rm-card-title"></h2>
+        </div>
+        <p data-body></p>
+        <div class="rm-frames" data-frames aria-hidden="true" hidden>
+          <img
+            class="rm-slot"
+            src="assets/img/poster-sunset.jpg"
+            width="1200"
+            height="665"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <img
+            class="rm-slot"
+            src="assets/img/poster-tree.jpg"
+            width="1200"
+            height="665"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <img
+            class="rm-slot"
+            src="assets/img/poster-flowers.jpg"
+            width="1200"
+            height="665"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <a class="rm-go" href="./">
+          <span></span>
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14"></path>
+            <path d="m13 6 6 6-6 6"></path>
+          </svg>
+        </a>
+      </aside>
+      <a class="rm-doorbtn" href="dorm.html">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 20.5V5.2c0-.9.7-1.7 1.7-1.7h8.6c1 0 1.7.8 1.7 1.7v15.3"></path>
+          <path d="M3.5 20.5h17"></path>
+          <path d="M14.2 12.3v1.6"></path>
+        </svg>
+        <span>推门</span>
+      </a>
+
+      <div class="rm-fallback" data-fallback>
+        <img
+          class="rm-img"
+          data-img=""
+          src="assets/img/kd/room-fallback.webp"
+          alt="夜里的房间：左边一扇关着的门，门缝里漏出白光，旁边一扇窗，窗外是月亮和城市；书桌上有显示器、台灯、亚克力立牌和一台开着的笔记本，墙上挂着三张游戏截图，右边是书架。"
+          width="2880"
+          height="1800"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <ul role="list">
+          <li data-item="monitor">
+            <h2>显示器</h2>
+            <p>屏幕上开着 QuickSay。常用的话和 AI 提示词都存在里面，按 Ctrl+Shift+V 就能呼出来。</p>
+            <a href="work.html#quicksay">去看 QuickSay</a>
+          </li>
+          <li data-item="diary">
+            <h2>日记本</h2>
+            <p>我写日记用的是自己做的 LineHush：只有纯文本和图片，敲几个回车就是几个空行。</p>
+            <a href="work.html#linehush">去看 LineHush</a>
+          </li>
+          <li data-item="shelf">
+            <h2>书架</h2>
+            <p>书架上放的是我写的 Agent Skills，也就是给 AI 定的工作方法。</p>
+            <a href="work.html#skills">去看 Skills</a>
+          </li>
+          <li data-item="laptop">
+            <h2>不关机的电脑</h2>
+            <p>我睡觉的时候它也开着，让 Claude 接着跑。想知道我最近在忙什么，看这里。</p>
+            <a href="./#exp">最近在忙什么</a>
+          </li>
+          <li data-item="standee">
+            <h2>亚克力立牌</h2>
+            <p>这是我的立绘，做成了一个亚克力立牌，摆在桌上陪我写代码。</p>
+            <a href="./">回到首页</a>
+          </li>
+          <li data-item="keyboard">
+            <h2>键盘</h2>
+            <p>这把键盘上很多键都被我用 AutoHotkey 改过，比如按住右 Alt 就能语音输入。</p>
+            <a href="work.html#scripts">去看小脚本</a>
+          </li>
+          <li data-item="frames">
+            <h2>墙上的相框</h2>
+            <p>三张都是我在游戏里截的风景照。</p>
+          </li>
+          <li data-item="window">
+            <h2>窗户</h2>
+            <p>外面是湖州的夜。想找我聊聊的话，从这里出去。</p>
+            <a href="./#contact">联系方式</a>
+          </li>
+        </ul>
+        <a href="dorm.html">推门</a>
+      </div>
+    </main>
     <script type="module" src="assets/js/room.js"></script>
   </body>
 </html>

@@ -6,9 +6,15 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # 提问墙：提问是标题以「提问：」开头的 issue，回答后关闭就重新发布一次
+  issues:
+    types: [closed, reopened, edited, deleted]
+  issue_comment:
+    types: [created, edited, deleted]
 
 permissions:
   contents: read
+  issues: read
 
 concurrency:
   group: pages-${{ github.ref }}
@@ -16,6 +22,11 @@ concurrency:
 
 jobs:
   verify-and-build:
+    # issue 事件只管提问墙的 issue，而且只在它已关闭（或刚被重新打开、删除）时才跑
+    if: >-
+      (github.event_name != 'issues' && github.event_name != 'issue_comment') ||
+      (startsWith(github.event.issue.title, '提问：') &&
+      (github.event.issue.state == 'closed' || github.event_name == 'issues'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,6 +41,10 @@ jobs:
       - run: npm run check
       - run: npm run format:check
       - run: npm audit --audit-level=high
+      - name: Fetch answered questions for the wall
+        run: npm run wall
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm run build
       - name: Install Chromium
         run: npx playwright install --with-deps chromium

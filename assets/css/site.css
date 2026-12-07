@@ -257,6 +257,7 @@ main {
   letter-spacing: 0.14em;
   color: var(--apricot-ink);
 }
+.section-head h1,
 .section-head h2,
 .contact h2 {
   margin: 0;
@@ -789,35 +790,66 @@ main {
 }
 
 /* ---------- 关于 ---------- */
-.about-grid {
+.about-cols {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: clamp(32px, 6vw, 96px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(40px, 6vw, 96px);
   align-items: start;
 }
-.about-big {
-  margin: 0 0 28px;
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: clamp(24px, 2.8vw, 36px);
-  line-height: 1.5;
+/* 两栏中间的竖线：两栏等宽、间距对称，所以 50% 正好落在间距中央 */
+.about-cols::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--line);
 }
-.about-text > p:not(.about-big) {
-  margin: 0 0 18px;
+.about-lede {
+  margin: 0;
   font-size: 17px;
-  line-height: 1.95;
   color: var(--ink-2);
-  max-width: 36em;
 }
-.stack {
-  list-style: none;
+.about-text {
+  margin: 20px 0 0;
+}
+.about-text p {
+  margin: 0 0 1em;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.about-text p:last-child {
+  margin-bottom: 0;
+}
+/* 接在句子后面的行内小链接 */
+.about-links a {
+  margin-left: 10px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.about-links a:hover {
+  color: var(--apricot-ink);
+}
+.about-figure {
   margin: 28px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
-.stack li,
+.about-figure img {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.about-figure figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---------- 作品 ---------- */
 .tags li,
 .pill {
   font-family: var(--mono);
@@ -830,54 +862,6 @@ main {
   color: var(--ink-2);
   white-space: nowrap;
 }
-.now {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-left: 1px solid var(--line);
-}
-.now li {
-  position: relative;
-  padding: 0 0 32px 28px;
-}
-.now li:last-child {
-  padding-bottom: 0;
-}
-.now li::before {
-  content: '';
-  position: absolute;
-  left: -6px;
-  top: 6px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--paper);
-  border: 2px solid var(--apricot);
-}
-.now li:first-child::before {
-  background: var(--apricot);
-}
-.now-when {
-  display: block;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--apricot-ink);
-  letter-spacing: 0.04em;
-}
-.now strong {
-  display: block;
-  margin: 4px 0 6px;
-  font-family: var(--serif);
-  font-size: 21px;
-  font-weight: 700;
-}
-.now p {
-  margin: 0;
-  font-size: 15px;
-  color: var(--ink-2);
-}
-
-/* ---------- 作品 ---------- */
 .feature {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
@@ -918,7 +902,7 @@ main {
 .feature-kicker span {
   color: var(--apricot-ink);
 }
-.feature h3 {
+.feature h2 {
   margin: 0;
   font-family: var(--serif);
   font-weight: 900;
@@ -1048,7 +1032,7 @@ main {
   align-items: baseline;
   gap: 4px 16px;
 }
-.subhead h3 {
+.subhead h2 {
   margin: 0;
   font-family: var(--serif);
   font-weight: 900;
@@ -1224,6 +1208,14 @@ main {
   font-family: var(--sans);
   font-size: 14px;
   color: #c9c3cd;
+}
+
+/* ---------- 作品页 ---------- */
+.work-page {
+  padding-bottom: clamp(72px, 10vw, 120px);
+}
+.work-page .section {
+  padding-top: clamp(40px, 6vw, 72px);
 }
 
 /* ---------- 联系 ---------- */
@@ -1482,7 +1474,7 @@ main {
     min-height: 0;
   }
   .hero-grid,
-  .about-grid,
+  .about-cols,
   .feature,
   .feature-alt,
   .split,
@@ -1505,6 +1497,15 @@ main {
   }
   .split > div + div .subhead {
     margin-top: 40px;
+  }
+  /* 手机和窄屏：两栏上下堆叠，竖线变成横线 */
+  .about-cols::before {
+    display: none;
+  }
+  .about-col + .about-col {
+    margin-top: 48px;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
   }
 }
 @media (max-width: 720px) {

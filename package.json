@@ -7,11 +7,13 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
-    "check": "node --check scripts/serve.mjs && node --check scripts/build.mjs && node --check scripts/export-assets.mjs && node --check scripts/vendor.mjs && node --check assets/js/site.js && node --check assets/js/room.js",
+    "check": "node --check scripts/serve.mjs && node --check scripts/build.mjs && node --check scripts/export-assets.mjs && node --check scripts/vendor.mjs && node --check scripts/font-chars.mjs && node --check scripts/wall.mjs && node --check assets/js/site.js && node --check assets/js/room.js && node --check assets/js/home.js && node --check assets/js/work.js && node --check assets/js/dorm.js",
     "test": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "export:assets": "node scripts/export-assets.mjs",
+    "font:chars": "node scripts/font-chars.mjs",
+    "wall": "node scripts/wall.mjs",
     "vendor": "node scripts/vendor.mjs"
   },
   "engines": {

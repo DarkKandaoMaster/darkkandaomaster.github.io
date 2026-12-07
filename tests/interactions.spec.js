@@ -1,54 +1,56 @@
 import { test, expect } from '@playwright/test';
 
-test('copy buttons put the email and group number on the clipboard', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
-  for (const [name, text] of [
-    ['复制邮箱', '2837619550@qq.com'],
-    ['复制群号', '1026364290'],
-  ]) {
-    const button = page.locator(`[data-label="${name}"]`);
-    await button.click();
-    await expect(button).toHaveText('已复制');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text);
-  }
-});
+test.use({ viewport: { width: 1440, height: 900 } });
 
-test('clicking a QuickSay phrase types it into the message box', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await page.getByRole('button', { name: '请用简体中文回答。' }).click();
-  await expect(page.locator('[data-chat]')).toHaveText('请用简体中文回答。');
-});
-
-test('the clock shows the time in Huzhou', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('[data-clock]')).toHaveText(/^\d{2}:\d{2}$/);
-});
-
-test('the room explains each object and links to its section', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/room.html');
-  await page.locator('[data-item="diary"]').click();
-  await expect(page.locator('[data-detail-title]')).toHaveText('日记本');
-  await expect(page.locator('[data-detail-link]')).toHaveAttribute('href', './#work');
-  await page.locator('[data-item="posters"]').click();
-  await expect(page.locator('[data-detail-link]')).toBeHidden();
-  await page.locator('[data-item="window"]').click();
-  await page.locator('[data-detail-link]').click();
-  await expect(page).toHaveURL(/#contact$/);
-  expect(errors).toEqual([]);
-});
-
-test('the top navigation reaches the room and the blog', async ({ page }) => {
-  await page.goto('/');
+test('主导航依次显示首页、作品、房间，并能在三页间往返', async ({ page }) => {
+  await page.goto('/#hello');
   const nav = page.getByRole('navigation', { name: '主导航' });
-  await nav.getByRole('link', { name: /房间/ }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('砍刀的房间.');
-  await page
-    .getByRole('navigation', { name: '主导航' })
-    .getByRole('link', { name: /博客/ })
-    .click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('博客.');
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole('link')).toHaveText(['首页', '作品', '房间']);
+
+  await nav.getByRole('link', { name: '作品', exact: true }).click();
+  await expect(page).toHaveURL(/\/work\.html$/);
+  await expect(page.locator('h1')).toHaveText('作品');
+
+  await nav.getByRole('link', { name: '房间', exact: true }).click();
+  await expect(page).toHaveURL(/\/room\.html$/);
+  await expect(page.locator('h1')).toHaveText('砍刀的房间');
+
+  await expect(nav).toHaveCSS('opacity', '1');
+  await nav.getByRole('link', { name: '首页', exact: true }).click();
+  await expect(page).toHaveURL(new URL('/', page.url()).href);
 });
+
+test('从房间推门进入小屋，再从小屋返回 3D 房间', async ({ page }) => {
+  await page.goto('/room.html');
+  const visibleDoor = page.locator('a.rm-door:visible, a.rm-doorbtn:visible').first();
+  if (await visibleDoor.isVisible()) {
+    // 3D 房间的鼠标点击由画布处理，门的链接可以用键盘打开。
+    await visibleDoor.press('Enter');
+  } else {
+    const href = await page.locator('a.rm-door').getAttribute('href');
+    await page.goto(new URL(href, page.url()).href);
+  }
+  await expect(page).toHaveURL(/\/dorm\.html$/);
+  await expect(page.locator('h1')).toHaveText('推门之后');
+
+  await page.getByRole('link', { name: /回(?:到)? 3D 房间/ }).click();
+  await expect(page).toHaveURL(/\/room\.html$/);
+});
+
+for (const id of ['quicksay', 'linehush', 'skills', 'scripts']) {
+  test(`直接打开作品页锚点 #${id} 时对应段落进入视口`, async ({ page }) => {
+    await page.goto(`/work.html#${id}`);
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+  });
+}
+
+for (const [id, number] of [
+  ['exp', '2'],
+  ['contact', '6'],
+]) {
+  test(`直接打开首页锚点 #${id} 时定位到第 ${number} 页`, async ({ page }) => {
+    await page.goto(`/#${id}`);
+    await expect(page.locator('.kd')).toHaveAttribute('data-page', number);
+  });
+}
