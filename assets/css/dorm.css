@@ -1125,13 +1125,13 @@ a:hover {
 .kd-fig .hg {
   fill: #f8dda9;
   stroke: #c9935c;
-  stroke-width: 1.2;
+  stroke-width: 0.9;
   stroke-linejoin: round;
 }
 .kd-fig .hgt {
   fill: url(#kdHairTail) #f8dda9;
   stroke: #c9935c;
-  stroke-width: 1.2;
+  stroke-width: 0.9;
   stroke-linejoin: round;
 }
 .kd-fig .hgb {
@@ -1162,9 +1162,6 @@ a:hover {
   fill: #fff;
   stroke: #22375a;
   stroke-width: 1;
-}
-.kd-fig .frl-s {
-  stroke-width: 0.9;
 }
 .kd-fig .apron {
   stroke-width: 1;
@@ -1200,10 +1197,87 @@ a:hover {
   transform-origin: 30px 44px;
 }
 .kd-host .kd-fig .leg-o {
-  stroke-width: 7.2;
+  stroke-width: 6.4;
 }
 .kd-host .kd-fig .leg-w {
-  stroke-width: 4.6;
+  stroke-width: 4;
+}
+/* 站长的身体比访客瘦长（约 2.2 头身），关节位置单独定 */
+.kd-host .kd-fig .lg-l {
+  transform-origin: 26.5px 55px;
+}
+.kd-host .kd-fig .lg-r {
+  transform-origin: 33.5px 55px;
+}
+.kd-host .kd-fig .ar-l {
+  transform-origin: 24.4px 37.6px;
+}
+.kd-host .kd-fig .ar-r {
+  transform-origin: 35.6px 37.6px;
+}
+.kd-host .kd-fig .hd {
+  transform-origin: 30px 34px;
+}
+.kd-host .kd-fig .arm-o {
+  stroke-width: 5.2;
+}
+.kd-host .kd-fig .arm-s {
+  stroke-width: 2.8;
+}
+.kd-host .kd-fig .hand {
+  stroke-width: 1.1;
+}
+.kd-host .kd-fig .dress {
+  stroke-width: 1.2;
+}
+.kd-host .kd-fig .skin {
+  stroke-width: 1.2;
+}
+.kd-fig .fold {
+  fill: none;
+  stroke: #454a5e;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+.kd-fig .strap-w {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.kd-fig .hb {
+  stroke-width: 0.9;
+}
+.kd-fig .wt {
+  fill: #fff;
+  stroke: #22375a;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+.kd-fig .hb-o {
+  fill: none;
+  stroke: #22375a;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+.kd-fig .hb-w {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.kd-host .kd-fig .fc {
+  transition: translate 0.3s var(--out);
+}
+.kd-host .kd-fig .hd {
+  transition: rotate 0.3s var(--out);
+}
+/* 回头看身后的人：五官挪向一边，头稍微歪过去 */
+.kd-host[data-look] .kd-fig .fc {
+  translate: -2.2px 0;
+}
+.kd-host[data-look] .kd-fig .hd {
+  rotate: -7deg;
 }
 .kd-p:not([data-walk]):not([data-pose='sit']) .kd-bob {
   animation: kd-idle 2.8s ease-in-out infinite;
@@ -1274,6 +1348,10 @@ a:hover {
 .kd-p[data-pose='sit'] .ar-l,
 .kd-p[data-pose='sit'] .ar-r {
   transform: rotate(-34deg);
+}
+.kd-host[data-pose='sit'] .lg-l,
+.kd-host[data-pose='sit'] .lg-r {
+  transform: rotate(-62deg);
 }
 .kd-p[data-act='type'] .ar-l {
   animation: kd-type 0.26s ease-in-out infinite alternate;
@@ -1351,6 +1429,83 @@ a:hover {
   }
   100% {
     transform: rotate(0);
+  }
+}
+/* 站长手臂短，举到脸侧外面挥，手不会挡在脸上 */
+.kd-host[data-act='wave-a'] .ar-r {
+  animation: kd-hwave-a 1.1s ease-in-out;
+}
+.kd-host[data-act='wave-b'] .ar-r {
+  animation: kd-hwave-b 1.1s ease-in-out;
+}
+@keyframes kd-hwave-a {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  18%,
+  50%,
+  82% {
+    transform: rotate(-142deg);
+  }
+  34%,
+  66% {
+    transform: rotate(-112deg);
+  }
+}
+@keyframes kd-hwave-b {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  18%,
+  50%,
+  82% {
+    transform: rotate(-142deg);
+  }
+  34%,
+  66% {
+    transform: rotate(-112deg);
+  }
+}
+/* 坐着回头时，换身后那只手挥 */
+.kd-host[data-look][data-act^='wave'] .ar-r {
+  animation: none;
+}
+.kd-host[data-look][data-act='wave-a'] .ar-l {
+  animation: kd-hwave-la 1.1s ease-in-out;
+}
+.kd-host[data-look][data-act='wave-b'] .ar-l {
+  animation: kd-hwave-lb 1.1s ease-in-out;
+}
+@keyframes kd-hwave-la {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  18%,
+  50%,
+  82% {
+    transform: rotate(142deg);
+  }
+  34%,
+  66% {
+    transform: rotate(112deg);
+  }
+}
+@keyframes kd-hwave-lb {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  18%,
+  50%,
+  82% {
+    transform: rotate(142deg);
+  }
+  34%,
+  66% {
+    transform: rotate(112deg);
   }
 }
 /* 连点扔纸飞机：a/b 两份同样的关键帧轮流用，每次点击都会重新挥一下手 */

@@ -29,6 +29,9 @@ class Dorm {
       '阳台可以扔纸飞机。',
       'DarkKandaoMaster是最强的！！',
     ];
+    // 访客打招呼时站长的回应，轮流说
+    this.hostReplies = ['你好呀～', '嗨，随便逛逛吧！', '欢迎欢迎～'];
+    this.replyI = 0;
     this.visLines = ['…', '！', '～', '好耶'];
     this.hairs = [
       '#4A3328',
@@ -69,6 +72,7 @@ class Dorm {
     this.you = this.mkActor('you', this.DOOR + 40, 0);
     this.you.face = 1;
     this.host = this.mkActor('host', this.DESK, 1);
+    this.host.face = 1;
     this.host.pose = 'sit';
     this.host.yOff = -16;
     this.host.act = 'type';
@@ -850,6 +854,26 @@ class Dorm {
     }
     if (!this.reduced) this.setAct(a, 'wave', 1150);
     this.say(a, '你好～', 2000);
+    clearTimeout(this.replyT);
+    this.replyT = setTimeout(() => this.hostReply(), 500);
+  }
+
+  // 站长回应：转向访客（坐着就回头看），挥挥手，说一句；坐着打字的会接着打
+  hostReply() {
+    const h = this.host;
+    const side = this.you.x >= h.x ? 1 : -1;
+    clearTimeout(h.lookT);
+    h.el.toggleAttribute('data-look', h.pose === 'sit' && side !== h.face);
+    h.lookT = setTimeout(() => h.el.removeAttribute('data-look'), 1500);
+    if (h.pose !== 'sit' && !h.path.length) {
+      h.face = side;
+      this.apply(h);
+    }
+    // 挥手时先别起身走开
+    if (h.next !== Infinity) h.next = Math.max(h.next, performance.now() + 1800);
+    if (!this.reduced) this.setAct(h, 'wave', 1150);
+    this.say(h, this.hostReplies[this.replyI % this.hostReplies.length], 2600);
+    this.replyI += 1;
   }
 
   syncSit() {

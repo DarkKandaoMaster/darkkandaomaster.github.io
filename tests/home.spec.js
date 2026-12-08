@@ -86,6 +86,38 @@ test('滚轮翻页、经历先横移、End 与联系锚点', async ({ page }) =>
   await expect(quote).toBeInViewport();
 });
 
+test('「你好」页进场：头像先在正中，结束后回到左栏原位、卡片可见', async ({ page }) => {
+  await page.setViewportSize({ width: 1512, height: 616 });
+  await page.goto('/');
+  const ava = page.locator('[data-ava]');
+  // 进场前不可见，水平位置在内容区正中
+  await expect(ava).toHaveCSS('opacity', '0');
+  const start = await ava.evaluate((el) => {
+    const hello = el.closest('.kd-hello');
+    const cs = getComputedStyle(hello);
+    const a = el.getBoundingClientRect(),
+      h = hello.getBoundingClientRect();
+    const pl = parseFloat(cs.paddingLeft),
+      pr = parseFloat(cs.paddingRight);
+    return a.left + a.width / 2 - (h.left + pl + (h.width - pl - pr) / 2);
+  });
+  expect(Math.abs(start)).toBeLessThan(1);
+
+  await page.mouse.move(300, 40);
+  await page.mouse.wheel(0, 120);
+  await expect(page.locator('.kd')).toHaveAttribute('data-page', '1');
+  for (const card of await page.locator('.kd-deco').all())
+    await expect(card).toHaveCSS('opacity', '1', { timeout: 6000 });
+  await expect(page.locator('[data-quotecol]')).toHaveCSS('opacity', '1');
+  await expect(ava).toHaveCSS('translate', 'none');
+  const end = await ava.evaluate((el) => {
+    const a = el.getBoundingClientRect(),
+      d = el.closest('[data-desk]').getBoundingClientRect();
+    return a.left + a.width / 2 - (d.left + d.width / 2);
+  });
+  expect(Math.abs(end)).toBeLessThan(1);
+});
+
 test('复制邮箱和群号', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/#contact');
@@ -167,7 +199,7 @@ test.describe('禁用脚本', () => {
       ['你好', page.getByText('DarkKandaoMaster是最强的！！')],
       ['经历', page.getByText('本科在读，2028 届。')],
       ['AI 对我的评价', page.getByAltText(/Claude Opus 读完/)],
-      ['相册', page.getByAltText('生图：Q 版大头', { exact: true })],
+      ['相册', page.getByAltText('生图：和荧的合照', { exact: true })],
       ['提问墙', page.getByRole('heading', { name: '提问墙', exact: true })],
       ['联系', page.getByRole('link', { name: '2837619550@qq.com' })],
     ];

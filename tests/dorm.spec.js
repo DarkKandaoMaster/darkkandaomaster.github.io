@@ -84,6 +84,29 @@ test('小屋只有你和站长，操作时只加载本站静态文件', async ({
   expect(errors).toEqual([]);
 });
 
+test('打招呼后站长挥手回应，说完接着打字，几句话轮流说', async ({ page }) => {
+  await page.goto('/dorm.html');
+  const host = page.locator('.kd-host');
+  const wave = page.getByRole('button', { name: '打招呼' });
+  await expect(host).toHaveAttribute('data-act', 'type');
+  await wave.click();
+  await expect(page.locator('.kd-you .kd-say')).toHaveText('你好～');
+  await expect(host).toHaveAttribute('data-act', /^wave-/);
+  await expect(host.locator('.kd-say')).toHaveText('你好呀～');
+  await expect(host).toHaveAttribute('data-act', 'type', { timeout: 3000 });
+  await expect(host).toHaveAttribute('data-pose', 'sit');
+  await wave.click();
+  await expect(host.locator('.kd-say')).toHaveText('嗨，随便逛逛吧！');
+});
+
+test('减少动效时站长不挥手，但仍然回话', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/dorm.html');
+  await page.getByRole('button', { name: '打招呼' }).press('Enter');
+  await expect(page.locator('.kd-host .kd-say')).toHaveText('你好呀～');
+  await expect(page.locator('.kd-host')).toHaveAttribute('data-act', 'type');
+});
+
 test('满 48 架时继续发射并回收最早的一架', async ({ page }) => {
   await page.clock.install();
   await page.goto('/dorm.html');

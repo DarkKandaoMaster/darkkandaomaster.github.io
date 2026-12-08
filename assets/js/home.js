@@ -346,10 +346,12 @@ class Home {
   }
 
   /* ---------- 进场 ---------- */
-  reveal(i) {
+  // quick：快速连翻时一闪而过的页，「你好」页的头像不再从正中移过去，直接在原位出现
+  reveal(i, quick = false) {
     const pg = this.pages && this.pages[i];
     if (!pg || this.seen[i]) return;
     this.seen[i] = 1;
+    if (quick) pg.setAttribute('data-quick', '1');
     this.qa('[data-rv], .kd-rise, .kd-rvg', pg).forEach((el) => el.setAttribute('data-in', '1'));
   }
 
@@ -368,6 +370,9 @@ class Home {
         entries.forEach((en) => {
           if (en.isIntersecting) {
             en.target.setAttribute('data-in', '1');
+            // 「你好」的方框：头像、卡片跟方框一起进场，先后靠 CSS 里的延迟排
+            if (en.target.hasAttribute('data-desk'))
+              this.qa('[data-rv]', en.target).forEach((el) => el.setAttribute('data-in', '1'));
             this.io.unobserve(en.target);
           }
         });
@@ -375,7 +380,9 @@ class Home {
       { threshold: 0.2 },
     );
     this.qa('[data-rv], .kd-rise, .kd-rvg').forEach((el) => {
-      if (!el.hasAttribute('data-in')) this.io.observe(el);
+      if (el.hasAttribute('data-in')) return;
+      if (el.parentElement.closest('[data-desk]')) return;
+      this.io.observe(el);
     });
   }
 
@@ -431,6 +438,7 @@ class Home {
     const ms = W < 1360 ? this.clamp(cl + 16, 64, 96) : this.clamp(cl + 16, 96, 136);
     root.style.setProperty('--ms', (mode === 'free' ? 76 : ms) + 'px');
 
+    this.placeAvatar(mode);
     if (this.reduced) this.revealAll();
     else if (mode === 'free') this.setupObserver();
     else if (prevMode !== 'paged') {
@@ -471,6 +479,25 @@ class Home {
       return;
     }
     this.buildRoute(W, ph, cl);
+  }
+
+  // 「你好」页进场时头像先停在内容区正中：量出它离正中的水平距离，写进 --avx。
+  // 只在进场前用得上；自由滚动（上下排）和减少动效时不移动。
+  placeAvatar(mode) {
+    const ava = this.q('[data-ava]');
+    if (!ava || ava.hasAttribute('data-in')) return;
+    let dx = 0;
+    if (mode === 'paged' && !this.reduced) {
+      // 头像在方框正中，量方框（自身没有位移）比量头像准，还能取到小数像素
+      const hello = ava.closest('.kd-hello');
+      const cs = getComputedStyle(hello);
+      const hb = hello.getBoundingClientRect(),
+        db = this.q('[data-desk]').getBoundingClientRect();
+      const pl = parseFloat(cs.paddingLeft) || 0,
+        pr = parseFloat(cs.paddingRight) || 0;
+      dx = hb.left + pl + (hb.width - pl - pr) / 2 - (db.left + db.width / 2);
+    }
+    ava.style.setProperty('--avx', dx.toFixed(1) + 'px');
   }
 
   buildRoute(W, ph, cl) {
@@ -659,7 +686,7 @@ class Home {
     const plane = this.q('[data-plane]');
     if (plane) plane.removeAttribute('data-landed');
     clearTimeout(this.revealTimer);
-    for (let k = Math.min(from, n) + 1; k < Math.max(from, n); k++) this.reveal(k);
+    for (let k = Math.min(from, n) + 1; k < Math.max(from, n); k++) this.reveal(k, true);
     if (this.reduced || instant) {
       this.anim = null;
       this.p = n;

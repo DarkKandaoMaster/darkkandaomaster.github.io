@@ -414,7 +414,7 @@
         <section class="kd-pg" data-page="hello" id="hello" aria-label="你好">
           <div class="kd-in kd-z kd-hello">
             <div class="kd-deskcol" data-deskcol="">
-              <div class="kd-desk" data-rv="zoom" data-desk="">
+              <div class="kd-desk" data-rv="desk" data-desk="">
                 <span class="kd-corner" aria-hidden="true" style="left: -6px; top: -9px">+</span>
                 <span class="kd-corner" aria-hidden="true" style="right: -6px; bottom: -9px"
                   >+</span
@@ -446,7 +446,7 @@
                   </g>
                 </svg>
 
-                <div class="kd-ava" data-rv="pop" style="--rd: 0.15s">
+                <div class="kd-ava" data-rv="ava" data-ava="">
                   <div
                     class="kd-ring"
                     aria-hidden="true"
@@ -455,7 +455,6 @@
                       inset: -13px;
                       border-radius: 50%;
                       border: 1.5px dashed var(--sky);
-                      opacity: 0.6;
                     "
                   ></div>
                   <img
@@ -476,6 +475,7 @@
                     "
                   />
                   <span
+                    class="kd-ava-tag"
                     style="
                       position: absolute;
                       left: 50%;
@@ -500,7 +500,7 @@
                   href="work.html#quicksay"
                   aria-label="QuickSay：去作品页看看"
                   style="
-                    --rd: 0.3s;
+                    --k: 0;
                     --dp: 16px;
                     left: calc(var(--S) * 0.07);
                     top: calc(var(--S) * 0.1);
@@ -606,7 +606,7 @@
                   href="work.html#linehush"
                   aria-label="LineHush：去作品页看看"
                   style="
-                    --rd: 0.42s;
+                    --k: 1;
                     --dp: -12px;
                     left: calc(var(--S) * 0.94);
                     top: calc(var(--S) * 0.2);
@@ -672,7 +672,7 @@
                   href="work.html#scripts"
                   aria-label="AHK 脚本：去作品页看看"
                   style="
-                    --rd: 0.54s;
+                    --k: 2;
                     --dp: 10px;
                     left: calc(var(--S) * 0.08);
                     top: calc(var(--S) * 0.88);
@@ -720,7 +720,7 @@
                   data-rv="br"
                   aria-hidden="true"
                   style="
-                    --rd: 0.66s;
+                    --k: 3;
                     --dp: -18px;
                     left: calc(var(--S) * 0.93);
                     top: calc(var(--S) * 0.84);
@@ -767,7 +767,7 @@
               </div>
             </div>
 
-            <div class="kd-quotecol" data-rv="right" data-quotecol="" style="--rd: 0.3s">
+            <div class="kd-quotecol" data-rv="right" data-quotecol="">
               <button type="button" class="kd-qbtn" data-quote="" aria-label="换一句">
                 <span class="kd-quote" data-flip="a" data-len="s"
                   ><span class="kd-br kd-br-l" aria-hidden="true">「</span
@@ -1073,26 +1073,15 @@
                 role="region"
                 aria-label="相册第一行"
                 data-rv="right"
-                style="--dur: 78s; --rd: 0.12s"
+                style="--dur: 96s; --rd: 0.12s"
               >
                 <div class="kd-mq-track">
-                  <figure class="kd-ph" style="aspect-ratio: 1.7751; rotate: -0.82deg">
+                  <figure class="kd-ph" style="aspect-ratio: 1.3339; rotate: -0.82deg">
                     <img
-                      src="assets/img/kd/g-chalk.jpg"
-                      width="900"
-                      height="507"
-                      alt="生图：在黑板前讲课，GPT 娘在旁边录像"
-                      loading="lazy"
-                      decoding="async"
-                      style="display: block; width: 100%; height: 100%; object-fit: cover"
-                    />
-                  </figure>
-                  <figure class="kd-ph" style="aspect-ratio: 1.499; rotate: -0.35deg">
-                    <img
-                      src="assets/img/kd/g-heart.jpg"
-                      width="760"
-                      height="507"
-                      alt="生图：Claude 娘比心"
+                      src="assets/img/kd/g-hug.webp"
+                      width="827"
+                      height="620"
+                      alt="生图：我抱住 Claude 娘，GPT 娘在旁边笑"
                       loading="lazy"
                       decoding="async"
                       style="display: block; width: 100%; height: 100%; object-fit: cover"
@@ -1109,23 +1098,12 @@
                       style="display: block; width: 100%; height: 100%; object-fit: cover"
                     />
                   </figure>
-                  <figure class="kd-ph" style="aspect-ratio: 1.7751; rotate: 1.15deg">
+                  <figure class="kd-ph" style="aspect-ratio: 1.5; rotate: 0.42deg">
                     <img
-                      src="assets/img/kd/g-pay.jpg"
-                      width="900"
-                      height="507"
-                      alt="生图：ChatGPT Pro 付款成功"
-                      loading="lazy"
-                      decoding="async"
-                      style="display: block; width: 100%; height: 100%; object-fit: cover"
-                    />
-                  </figure>
-                  <figure class="kd-ph" style="aspect-ratio: 1.5; rotate: -0.48deg">
-                    <img
-                      src="assets/img/kd/g-tea.jpg"
-                      width="900"
-                      height="600"
-                      alt="生图：和 GPT 娘、Claude 娘一起喝茶"
+                      src="assets/img/kd/g-nap.webp"
+                      width="930"
+                      height="620"
+                      alt="生图：趴在桌上睡着了，GPT 娘和 Claude 娘陪在旁边"
                       loading="lazy"
                       decoding="async"
                       style="display: block; width: 100%; height: 100%; object-fit: cover"
@@ -1142,38 +1120,23 @@
                       style="display: block; width: 100%; height: 100%; object-fit: cover"
                     />
                   </figure>
-                  <figure class="kd-ph" style="aspect-ratio: 1; rotate: -1.23deg">
+                  <figure class="kd-ph" style="aspect-ratio: 1.5; rotate: -0.35deg">
                     <img
-                      src="assets/img/kd/g-plush.jpg"
-                      width="760"
-                      height="760"
-                      alt="生图：毛绒玩偶版的我"
+                      src="assets/img/kd/g-cheer.webp"
+                      width="930"
+                      height="620"
+                      alt="生图：和 Claude 娘举手庆祝"
                       loading="lazy"
                       decoding="async"
                       style="display: block; width: 100%; height: 100%; object-fit: cover"
                     />
                   </figure>
-                  <figure class="kd-ph" style="aspect-ratio: 1.7751; rotate: 0.04deg">
+                  <figure class="kd-ph" style="aspect-ratio: 0.6661; rotate: 0.28deg">
                     <img
-                      src="assets/img/kd/g-smile.jpg"
-                      width="900"
-                      height="507"
-                      alt="生图：Smile 海报"
-                      loading="lazy"
-                      decoding="async"
-                      style="display: block; width: 100%; height: 100%; object-fit: cover"
-                    />
-                  </figure>
-                  <figure
-                    class="kd-ph"
-                    aria-hidden="true"
-                    style="aspect-ratio: 1.7751; rotate: -0.82deg"
-                  >
-                    <img
-                      src="assets/img/kd/g-chalk.jpg"
-                      width="900"
-                      height="507"
-                      alt=""
+                      src="assets/img/kd/g-cake.webp"
+                      width="413"
+                      height="620"
+                      alt="生图：端着蛋糕，GPT 娘和 Claude 娘陪我庆祝"
                       loading="lazy"
                       decoding="async"
                       style="display: block; width: 100%; height: 100%; object-fit: cover"
@@ -1182,12 +1145,12 @@
                   <figure
                     class="kd-ph"
                     aria-hidden="true"
-                    style="aspect-ratio: 1.499; rotate: -0.35deg"
+                    style="aspect-ratio: 1.3339; rotate: -0.82deg"
                   >
                     <img
-                      src="assets/img/kd/g-heart.jpg"
-                      width="760"
-                      height="507"
+                      src="assets/img/kd/g-hug.webp"
+                      width="827"
+                      height="620"
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -1212,27 +1175,12 @@
                   <figure
                     class="kd-ph"
                     aria-hidden="true"
-                    style="aspect-ratio: 1.7751; rotate: 1.15deg"
+                    style="aspect-ratio: 1.5; rotate: 0.42deg"
                   >
                     <img
-                      src="assets/img/kd/g-pay.jpg"
-                      width="900"
-                      height="507"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      style="display: block; width: 100%; height: 100%; object-fit: cover"
-                    />
-                  </figure>
-                  <figure
-                    class="kd-ph"
-                    aria-hidden="true"
-                    style="aspect-ratio: 1.5; rotate: -0.48deg"
-                  >
-                    <img
-                      src="assets/img/kd/g-tea.jpg"
-                      width="900"
-                      height="600"
+                      src="assets/img/kd/g-nap.webp"
+                      width="930"
+                      height="620"
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -1257,11 +1205,56 @@
                   <figure
                     class="kd-ph"
                     aria-hidden="true"
-                    style="aspect-ratio: 1; rotate: -1.23deg"
+                    style="aspect-ratio: 1.5; rotate: -0.35deg"
                   >
                     <img
-                      src="assets/img/kd/g-plush.jpg"
-                      width="760"
+                      src="assets/img/kd/g-cheer.webp"
+                      width="930"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 0.6661; rotate: 0.28deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-cake.webp"
+                      width="413"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.3339; rotate: -0.82deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-hug.webp"
+                      width="827"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 0.5632; rotate: -0.08deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-hezhao.webp"
+                      width="428"
                       height="760"
                       alt=""
                       loading="lazy"
@@ -1272,12 +1265,147 @@
                   <figure
                     class="kd-ph"
                     aria-hidden="true"
-                    style="aspect-ratio: 1.7751; rotate: 0.04deg"
+                    style="aspect-ratio: 1.5; rotate: 0.42deg"
                   >
                     <img
-                      src="assets/img/kd/g-smile.jpg"
-                      width="900"
-                      height="507"
+                      src="assets/img/kd/g-nap.webp"
+                      width="930"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.2645; rotate: 0.1deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-rec-gpt.webp"
+                      width="784"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.5; rotate: -0.35deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-cheer.webp"
+                      width="930"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 0.6661; rotate: 0.28deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-cake.webp"
+                      width="413"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.3339; rotate: -0.82deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-hug.webp"
+                      width="827"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 0.5632; rotate: -0.08deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-hezhao.webp"
+                      width="428"
+                      height="760"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.5; rotate: 0.42deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-nap.webp"
+                      width="930"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.2645; rotate: 0.1deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-rec-gpt.webp"
+                      width="784"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.5; rotate: -0.35deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-cheer.webp"
+                      width="930"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 0.6661; rotate: 0.28deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-cake.webp"
+                      width="413"
+                      height="620"
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -1291,7 +1419,7 @@
                 role="region"
                 aria-label="相册第二行"
                 data-rv="left"
-                style="--dur: 96s; --rd: 0.26s"
+                style="--dur: 163s; --rd: 0.26s"
               >
                 <div class="kd-mq-track">
                   <figure class="kd-ph" style="aspect-ratio: 1.7768; rotate: 0.31deg">
@@ -1305,34 +1433,23 @@
                       style="display: block; width: 100%; height: 100%; object-fit: cover"
                     />
                   </figure>
-                  <figure class="kd-ph" style="aspect-ratio: 0.8566; rotate: -0.36deg">
+                  <figure class="kd-ph" style="aspect-ratio: 0.6661; rotate: -0.5deg">
                     <img
-                      src="assets/img/kd/g-draw.jpg"
-                      width="651"
-                      height="760"
-                      alt="生图：举着一幅画"
+                      src="assets/img/kd/g-phone.webp"
+                      width="413"
+                      height="620"
+                      alt="生图：举着手机，GPT 娘和 Claude 娘凑过来看"
                       loading="lazy"
                       decoding="async"
                       style="display: block; width: 100%; height: 100%; object-fit: cover"
                     />
                   </figure>
-                  <figure class="kd-ph" style="aspect-ratio: 1.7751; rotate: 0.68deg">
+                  <figure class="kd-ph" style="aspect-ratio: 1.5; rotate: 0.18deg">
                     <img
-                      src="assets/img/kd/g-files.jpg"
-                      width="900"
-                      height="507"
-                      alt="生图：躺在懒人沙发上，旁边堆着文件"
-                      loading="lazy"
-                      decoding="async"
-                      style="display: block; width: 100%; height: 100%; object-fit: cover"
-                    />
-                  </figure>
-                  <figure class="kd-ph" style="aspect-ratio: 1; rotate: -0.87deg">
-                    <img
-                      src="assets/img/kd/g-wink.jpg"
-                      width="760"
-                      height="760"
-                      alt="生图：Q 版眨眼"
+                      src="assets/img/kd/g-table.webp"
+                      width="930"
+                      height="620"
+                      alt="生图：三个人围着一台笔记本"
                       loading="lazy"
                       decoding="async"
                       style="display: block; width: 100%; height: 100%; object-fit: cover"
@@ -1349,23 +1466,23 @@
                       style="display: block; width: 100%; height: 100%; object-fit: cover"
                     />
                   </figure>
-                  <figure class="kd-ph" style="aspect-ratio: 1.1743; rotate: -1.03deg">
+                  <figure class="kd-ph" style="aspect-ratio: 0.8; rotate: 0.36deg">
                     <img
-                      src="assets/img/kd/g-dizzy.jpg"
-                      width="640"
-                      height="545"
-                      alt="生图：Q 版晕倒"
+                      src="assets/img/kd/g-umishida.webp"
+                      width="496"
+                      height="620"
+                      alt="生图：裙摆像海百合一样散开"
                       loading="lazy"
                       decoding="async"
                       style="display: block; width: 100%; height: 100%; object-fit: cover"
                     />
                   </figure>
-                  <figure class="kd-ph" style="aspect-ratio: 1; rotate: -0.76deg">
+                  <figure class="kd-ph" style="aspect-ratio: 1.5; rotate: -0.12deg">
                     <img
-                      src="assets/img/kd/g-face.jpg"
-                      width="600"
-                      height="600"
-                      alt="生图：Q 版大头"
+                      src="assets/img/kd/g-box.webp"
+                      width="930"
+                      height="620"
+                      alt="生图：抱着盒子，和 GPT 娘、Claude 娘一起看笔记本"
                       loading="lazy"
                       decoding="async"
                       style="display: block; width: 100%; height: 100%; object-fit: cover"
@@ -1389,12 +1506,12 @@
                   <figure
                     class="kd-ph"
                     aria-hidden="true"
-                    style="aspect-ratio: 0.8566; rotate: -0.36deg"
+                    style="aspect-ratio: 0.6661; rotate: -0.5deg"
                   >
                     <img
-                      src="assets/img/kd/g-draw.jpg"
-                      width="651"
-                      height="760"
+                      src="assets/img/kd/g-phone.webp"
+                      width="413"
+                      height="620"
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -1404,27 +1521,12 @@
                   <figure
                     class="kd-ph"
                     aria-hidden="true"
-                    style="aspect-ratio: 1.7751; rotate: 0.68deg"
+                    style="aspect-ratio: 1.5; rotate: 0.18deg"
                   >
                     <img
-                      src="assets/img/kd/g-files.jpg"
-                      width="900"
-                      height="507"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      style="display: block; width: 100%; height: 100%; object-fit: cover"
-                    />
-                  </figure>
-                  <figure
-                    class="kd-ph"
-                    aria-hidden="true"
-                    style="aspect-ratio: 1; rotate: -0.87deg"
-                  >
-                    <img
-                      src="assets/img/kd/g-wink.jpg"
-                      width="760"
-                      height="760"
+                      src="assets/img/kd/g-table.webp"
+                      width="930"
+                      height="620"
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -1449,12 +1551,12 @@
                   <figure
                     class="kd-ph"
                     aria-hidden="true"
-                    style="aspect-ratio: 1.1743; rotate: -1.03deg"
+                    style="aspect-ratio: 0.8; rotate: 0.36deg"
                   >
                     <img
-                      src="assets/img/kd/g-dizzy.jpg"
-                      width="640"
-                      height="545"
+                      src="assets/img/kd/g-umishida.webp"
+                      width="496"
+                      height="620"
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -1464,12 +1566,192 @@
                   <figure
                     class="kd-ph"
                     aria-hidden="true"
-                    style="aspect-ratio: 1; rotate: -0.76deg"
+                    style="aspect-ratio: 1.5; rotate: -0.12deg"
                   >
                     <img
-                      src="assets/img/kd/g-face.jpg"
-                      width="600"
-                      height="600"
+                      src="assets/img/kd/g-box.webp"
+                      width="930"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.7768; rotate: 0.31deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-aimusume.webp"
+                      width="995"
+                      height="560"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 0.6661; rotate: -0.5deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-phone.webp"
+                      width="413"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.5; rotate: 0.18deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-table.webp"
+                      width="930"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.4258; rotate: -0.44deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-rec-claude.webp"
+                      width="884"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 0.8; rotate: 0.36deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-umishida.webp"
+                      width="496"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.5; rotate: -0.12deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-box.webp"
+                      width="930"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.7768; rotate: 0.31deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-aimusume.webp"
+                      width="995"
+                      height="560"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 0.6661; rotate: -0.5deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-phone.webp"
+                      width="413"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.5; rotate: 0.18deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-table.webp"
+                      width="930"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.4258; rotate: -0.44deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-rec-claude.webp"
+                      width="884"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 0.8; rotate: 0.36deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-umishida.webp"
+                      width="496"
+                      height="620"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style="display: block; width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </figure>
+                  <figure
+                    class="kd-ph"
+                    aria-hidden="true"
+                    style="aspect-ratio: 1.5; rotate: -0.12deg"
+                  >
+                    <img
+                      src="assets/img/kd/g-box.webp"
+                      width="930"
+                      height="620"
                       alt=""
                       loading="lazy"
                       decoding="async"

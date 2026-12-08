@@ -585,6 +585,13 @@ a:hover {
   position: relative;
   width: var(--S);
   height: var(--S);
+  border: 1px solid transparent;
+}
+/* 方框画在伪元素上，进场时能和头像分开出现 */
+.kd-desk::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
   border: 1px solid #d6e3f3;
   border-radius: 6px;
   background-color: #f8fbff;
@@ -616,12 +623,15 @@ a:hover {
 .kd-desk-lines mask path {
   stroke: #fff;
   stroke-width: 4;
+  /* 遮罩线按 pathLength 算虚线长度，不能用 non-scaling-stroke */
+  vector-effect: none;
   stroke-dasharray: none;
   stroke-dashoffset: 0;
 }
 .kd[data-js] .kd-desk-lines mask path {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.8s var(--out) calc(var(--h-frame) + 0.08s);
 }
 .kd[data-js] [data-in] .kd-desk-lines mask path {
   stroke-dashoffset: 0;
@@ -636,6 +646,7 @@ a:hover {
   z-index: 1;
 }
 .kd-ring {
+  opacity: 0.6;
   animation: kd-spin 46s linear infinite;
 }
 @keyframes kd-spin {
@@ -712,6 +723,99 @@ a:hover {
   50% {
     opacity: 0;
   }
+}
+
+/* 你好页进场：头像先在正中弹出，再移回左栏；文字随后，最后是方框、虚线圈、连线和卡片。
+   --avx 由 home.js 量出（头像中心到内容区中心的水平距离）。 */
+.kd-hello {
+  --h-pop: 0.15s;
+  --h-move: 0.75s;
+  --h-text: 1.08s;
+  --h-frame: 1.3s;
+  --h-deco: 1.42s;
+}
+.kd[data-mode='free'] .kd-hello,
+.kd-pg[data-quick] .kd-hello {
+  --h-pop: 0.05s;
+  --h-move: 0s;
+  --h-text: 0.4s;
+  --h-frame: 0.5s;
+  --h-deco: 0.62s;
+}
+.kd[data-js] .kd-desk[data-rv] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.kd[data-js] .kd-desk::before,
+.kd[data-js] .kd-desk > .kd-corner {
+  opacity: 0;
+  transition:
+    opacity 0.6s ease,
+    transform 0.9s var(--out);
+  transition-delay: var(--h-frame);
+}
+.kd[data-js] .kd-desk::before {
+  transform: scale(0.96);
+}
+.kd[data-js] .kd-desk[data-in]::before,
+.kd[data-js] .kd-desk[data-in] > .kd-corner {
+  opacity: 1;
+  transform: none;
+}
+.kd[data-js] .kd-ava[data-rv] {
+  opacity: 0;
+  transform: none;
+  translate: var(--avx, 0px) 0;
+  scale: 0.5;
+  transition: none;
+}
+.kd[data-js] .kd-ava[data-rv][data-in] {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  transition:
+    opacity 0.4s ease var(--h-pop),
+    scale 0.8s var(--spring) var(--h-pop),
+    translate 0.8s cubic-bezier(0.6, 0, 0.2, 1) var(--h-move);
+}
+.kd[data-js] [data-quick] .kd-ava[data-rv][data-in] {
+  transition:
+    opacity 0.4s ease var(--h-pop),
+    scale 0.8s var(--spring) var(--h-pop);
+}
+.kd[data-js] .kd-ava .kd-ring {
+  opacity: 0;
+  scale: 0.84;
+  transition:
+    opacity 0.5s ease var(--h-frame),
+    scale 0.9s var(--spring) var(--h-frame);
+}
+.kd[data-js] .kd-ava[data-in] .kd-ring {
+  opacity: 0.6;
+  scale: none;
+}
+.kd[data-js] .kd-ava-tag {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.8);
+  transition:
+    opacity 0.4s ease,
+    transform 0.7s var(--spring);
+  transition-delay: calc(var(--h-frame) + 0.1s);
+}
+.kd[data-js] .kd-ava[data-in] .kd-ava-tag {
+  opacity: 1;
+  transform: none;
+}
+.kd[data-js] .kd-quotecol[data-rv] {
+  --rd: var(--h-text);
+}
+.kd[data-js] .kd-deco[data-rv] {
+  transition-delay: calc(var(--h-deco) + var(--k, 0) * 0.09s);
+}
+.kd[data-reduced] .kd-hello :is([data-rv], .kd-ring, .kd-ava-tag, .kd-corner, mask path),
+.kd[data-reduced] .kd-desk::before {
+  transition: none !important;
 }
 
 /* 中二的话 */
