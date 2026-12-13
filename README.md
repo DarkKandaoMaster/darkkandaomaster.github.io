@@ -14,26 +14,28 @@
 | `resume.html` | 公开版简历（隐去真实姓名和电话），可下载 PDF                                            |
 | `404.html`    | 找不到页面                                                                              |
 
+另有一个独立小页面 `pelican-ride.html`（「鹈鹕慢游」），没有任何页面链接它，是有意不挂链接的；`assets/files/` 里的 pptx 同样只通过直链下载、不挂链接。两者都照常发布，别当成遗留文件删掉。
+
 所有字体、图片和 Three.js 都在本地托管，不请求第三方服务，没有统计和 Cookie。禁用 JavaScript 时内容照样完整可读。
 
 ## 目录
 
-| 目录                  | 内容                                                             |
-| --------------------- | ---------------------------------------------------------------- |
-| `assets/`             | 样式、脚本、字体、图片、简历 PDF、Three.js（全部会发布）         |
-| `blog/`               | 博客页                                                           |
-| `scripts/`            | 开发服务器、构建、导出 PDF/分享图、字体裁剪、Three.js 更新       |
-| `tests/`              | Playwright 浏览器测试                                            |
-| `docs/`               | 内容与素材来源说明                                               |
-| `private/`（不入库）  | 本地素材：简历原件、头像/立绘原图等，含真实信息不发布            |
-| `private/留档/`       | 手打、手绘的原件和旧版页面的留档（清单见该目录的 README）        |
-| `待用素材/`（不入库） | 还没用到网站上的素材和想法，里面的 README 记着哪些做了、哪些没做 |
+| 目录                 | 内容                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `assets/`            | 样式、脚本、字体、图片、简历 PDF、提问墙数据、Three.js（全部会发布）                       |
+| `assets/js/intro/`   | 首页「你好」页的开场动画：`index.js` 入口，`cutin.js` 横带特写，`loop.js` 纸飞机绕圈       |
+| `assets/files/`      | 直链下载的文件，不挂链接                                                                   |
+| `blog/`              | 博客页                                                                                     |
+| `scripts/`           | 开发服务器、构建、语法检查、导出 PDF/分享图、字体裁剪和缺字检查、提问墙数据、Three.js 更新 |
+| `tests/`             | Playwright 浏览器测试                                                                      |
+| `docs/`              | 内容与素材来源说明                                                                         |
+| `private/`（不入库） | 本地素材和私人文件，含真实信息不发布，说明见 `private/README.md`                           |
 
 ## 本地预览
 
 需要 Node.js 22 或更新版本。
 
-```powershell
+```bash
 npm ci
 npm run dev
 ```
@@ -42,27 +44,28 @@ npm run dev
 
 ## 验证与构建
 
-```powershell
+```bash
 npm run check
 npm run format:check
 npm test
 npm run build
 ```
 
-浏览器测试在 Windows 默认使用已安装的 Microsoft Edge，其他系统先执行 `npx playwright install chromium`。`npm run build` 只把公开文件复制到 `dist/`，清单在 `scripts/site-files.mjs`。
+`npm run check` 对 `assets/js/`、`scripts/`、`tests/` 和根目录的脚本跑 `node --check`（`scripts/check.mjs`）。浏览器测试在 Windows 默认使用已安装的 Microsoft Edge，其他系统先执行 `npx playwright install chromium`。`npm run build` 只把公开文件复制到 `dist/`，清单在 `scripts/site-files.mjs`。
 
 ## 更新内容
 
-| 内容                                               | 位置                                                                 |
-| -------------------------------------------------- | -------------------------------------------------------------------- |
-| 首页文字、时间线、相册、提问墙的置顶便签、联系方式 | `index.html`                                                         |
-| 首页那句会换的话、用量热力图的数据                 | `assets/js/home.js`                                                  |
-| 作品（Star 数、下载数、版本号是手写在页面里的）    | `work.html`                                                          |
-| 房间里的物件和说明                                 | `assets/js/room.js` 的 `ITEMS`，以及 `room.html` 里无脚本时的清单    |
-| 推门之后：小人说的话、展品                         | `assets/js/dorm.js`、`dorm.html`                                     |
-| 简历                                               | `resume.html`                                                        |
-| 四个新页面的样式和交互                             | `assets/css/` 和 `assets/js/` 下的 `home` / `work` / `room` / `dorm` |
-| 简历、404、博客的样式和交互                        | `assets/css/site.css`、`assets/css/resume.css`、`assets/js/site.js`  |
+| 内容                                               | 位置                                                                                                         |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 首页文字、时间线、相册、提问墙的置顶便签、联系方式 | `index.html`                                                                                                 |
+| 首页那句会换的话、用量热力图的数据                 | `assets/js/home.js`                                                                                          |
+| 作品（Star 数、下载数、版本号是手写在页面里的）    | `work.html`                                                                                                  |
+| 房间里的物件和说明                                 | `assets/js/room.js` 的 `ITEMS`，以及 `room.html` 里无脚本时的清单                                            |
+| 推门之后：小人说的话、展品                         | `assets/js/dorm.js`、`dorm.html`                                                                             |
+| 简历                                               | `resume.html`                                                                                                |
+| 四个新页面的样式和交互                             | `assets/css/base.css`（四页共用），以及 `assets/css/` 和 `assets/js/` 下的 `home` / `work` / `room` / `dorm` |
+| 「你好」页的开场动画                               | `assets/js/intro/`                                                                                           |
+| 简历、404、博客的样式和交互                        | `assets/css/site.css`、`assets/css/resume.css`、`assets/js/site.js`（博客顶栏的时钟和滚动分隔线）            |
 
 提问墙用本仓库的 GitHub Issues 记录，不需要后端：
 
@@ -77,12 +80,13 @@ npm run build
 
 1. **字体**：标题字体是 Noto Serif SC 的子集，只包含用它显示的字。新增文字后重新裁剪（需要 Python 和 fonttools、brotli）。保持 `npm run dev` 运行，另开终端执行：
 
-   ```powershell
+   ```bash
    npm run font:chars
    python scripts/subset-fonts.py <字体源文件目录>
+   npm run font:check
    ```
 
-   第一条用浏览器找出四个新页面里实际用标题宋体显示的字，写进 `scripts/song-chars.txt`；第二条按它裁出 `kandao-song.woff2`，并给简历、404、博客裁另外三个字体。
+   第一条用浏览器找出四个新页面里实际用标题宋体显示的字，写进 `scripts/song-chars.txt`；第二条按它裁出 `kandao-song.woff2`，并给简历、404、博客裁另外三个字体；第三条打开各个页面，确认用两款宋体显示的字在裁好的字体里都有（没有缺字）。
    源文件从 [google/fonts](https://github.com/google/fonts) 下载：`NotoSerifSC[wght].ttf`、`InstrumentSerif-Italic.ttf`、`JetBrainsMono[wght].ttf`，许可证在 `assets/fonts/`；缺哪个源文件就跳过用它生成的字体。
 
 2. **简历 PDF 和分享图**：保持 `npm run dev` 运行，另开终端执行 `npm run export:assets`，会重新生成 `assets/resume.pdf` 和 `assets/img/social-preview.png`（首页首屏的截图）。
@@ -95,6 +99,6 @@ npm run build
 
 ## 发布
 
-推送 `main` 后，GitHub Actions（`.github/workflows/pages.yml`）先检查脚本、格式和依赖安全，再构建并对 `dist/` 跑浏览器测试，全部通过才发布到 GitHub Pages。仓库的 Settings → Pages → Source 应设为 **GitHub Actions**。
+推送 `main` 后，GitHub Actions（`.github/workflows/pages.yml`）先检查脚本、格式和依赖安全，再同步提问墙（`npm run wall`）、构建并对 `dist/` 跑浏览器测试，全部通过才发布到 GitHub Pages。提问墙的 issue 被关闭、重新打开、编辑、删除，或已关闭的提问下评论有变化时，也会自动重新发布。仓库的 Settings → Pages → Source 应设为 **GitHub Actions**。
 
 内容来源见 [docs/SOURCES.md](docs/SOURCES.md)。
