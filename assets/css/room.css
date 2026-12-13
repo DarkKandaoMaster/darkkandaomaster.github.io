@@ -1,100 +1,25 @@
-@font-face {
-  font-family: 'Kandao Song';
-  src: url(../fonts/kandao-song.woff2) format('woff2');
-  font-weight: 200 900;
-  font-display: swap;
-}
 body {
   margin: 0;
   background: #1c1a1f;
 }
 .kd {
-  --sky: #2b7bdd;
-  --ink: #10213a;
-  --skyink: color-mix(in oklab, var(--sky) 74%, #04193f);
-  --song:
-    'Kandao Song', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', STSong, SimSun, serif;
-  --sans:
-    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC',
-    system-ui, sans-serif;
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --out: cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   color: #fff;
   font: 16px/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
-.kd,
-.kd * {
-  box-sizing: border-box;
-}
 .kd a {
   color: var(--skyink);
 }
-.kd a:focus-visible,
-.kd button:focus-visible {
-  outline: 2px solid var(--sky);
-  outline-offset: 3px;
-}
-.kd button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
 
-/* 导航（照抄首页） */
-.kd-nav {
-  position: absolute;
-  top: 20px;
-  right: 32px;
-  display: flex;
-  gap: 2px;
-  padding: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.62);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 8px 28px rgba(8, 40, 96, 0.16);
-}
+/* 导航：外框和链接在 base.css；这一页导航放在固定的 .kd-navwrap 里，开场后（data-go）淡入下落 */
 .kd-nav a {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 44px;
-  padding: 0 24px 0 13px;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.kd-nav a svg {
-  flex: none;
-  transition: transform 0.5s var(--spring);
-}
-.kd-nav a:hover svg {
-  transform: translate3d(0, -2px, 0) rotate(-8deg);
-}
-.kd-nav a[aria-current='page'] {
-  background: color-mix(in oklab, var(--sky) 14%, #fff);
 }
 .kd[data-js] .kd-navwrap[data-go] a[aria-current='page'] {
   background: transparent;
 }
 .kd-nav-bubble {
-  position: absolute;
-  left: 0;
-  top: 6px;
-  height: 44px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--sky) 15%, #fff);
-  opacity: 0;
-  pointer-events: none;
   transition:
     transform 0.5s var(--spring),
     opacity 0.3s;
@@ -201,7 +126,7 @@ body {
   z-index: 0;
   padding: 0;
 }
-/* 和旧版一样从全黑进场：有脚本时先不显示这张图，3D 准备好后从黑里淡入并推进。
+/* 从全黑进场：有脚本时先不显示这张图，3D 准备好后从黑里淡入并推进。
    没有 WebGL 时脚本会加 no-webgl，图才显示出来 */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .rm-img {
@@ -804,10 +729,6 @@ body {
 }
 
 @media (max-width: 720px) {
-  .kd-nav {
-    right: 12px;
-    top: 12px;
-  }
   .kd-nav a {
     padding: 0 20px 0 10px;
     font-size: 14px;
@@ -820,7 +741,6 @@ body {
   .kd *,
   .kd *::before,
   .kd *::after {
-    animation: none !important;
     transition: none !important;
   }
 }

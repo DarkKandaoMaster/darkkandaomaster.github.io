@@ -1548,7 +1548,7 @@ function build() {
     if (first) {
       controls.target.copy(home.target);
       camera.position.copy(home.pos);
-      // 进场和旧版一样：镜头从后上方推进到默认机位。相机和注视点一起平移，不会被最远距离卡住。
+      // 进场：镜头从后上方推进到默认机位。相机和注视点一起平移，不会被最远距离卡住。
       if (!reduceMotion) {
         const back = home.pos.clone().sub(home.target).normalize().multiplyScalar(1.5);
         back.y += 0.5;
