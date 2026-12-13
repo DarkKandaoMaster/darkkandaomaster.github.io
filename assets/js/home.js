@@ -68,8 +68,11 @@ class Home {
       setTimeout(showHero, 2200);
     }
 
+    // 开场模块是现取的：等它到了再处理地址里的 #hello，直接打开也能看到开场
+    const intro = this.loadIntro();
     this.layout();
-    this.openHash();
+    if (intro) intro.then(() => this.openHash());
+    else this.openHash();
     this.bindEvents();
     this.loadWall();
     this.startQuoteTimer();
@@ -359,6 +362,87 @@ class Home {
     this.qa('[data-rv], .kd-rise, .kd-rvg').forEach((el) => el.setAttribute('data-in', '1'));
   }
 
+  /* ---------- 开场 ---------- */
+  // 每次打开页面后第一次看到「你好」页，头像弹出之前先播一段开场。
+  // 用的是 assets/js/intro/d.js（它再调 a.js 和 c.js）。
+  loadIntro() {
+    if (this.reduced) return null;
+    return import('./intro/d.js').then(
+      (m) => {
+        this.introFn = m.default;
+      },
+      () => {},
+    );
+  }
+
+  // flip：开场是和 900ms 翻页一起开始（true），还是页面已经在眼前（false：直接打开 #hello、窄屏滚到）。
+  // 开场模块收到 ctx，自己往 ctx.layer / ctx.back 里放东西、播动画，返回 { pop, end, cancel }：
+  // pop 是多少毫秒后头像开始弹出，end 是多少毫秒后可以把两层拿掉，cancel 在没播完就翻走时调用。
+  startIntro(flip) {
+    const pg = this.pages[1],
+      ava = this.q('[data-ava]');
+    if (!this.introFn || this.reduced || this.intro || !pg || this.seen[1] || !ava) return;
+    // 两层：layer 盖在内容上面，back 垫在内容和纸飞机下面
+    const mk = (cls) => {
+      const el = document.createElement('div');
+      el.className = cls;
+      el.setAttribute('aria-hidden', 'true');
+      return pg.appendChild(el);
+    };
+    const layer = mk('kd-intro'),
+      back = mk('kd-intro kd-intro-back');
+    // 头像起始位置的中心（相对本页左上角）：宽屏在内容区正中，窄屏在方框正中
+    const a = ava.getBoundingClientRect(),
+      b = pg.getBoundingClientRect();
+    const ctx = {
+      home: this,
+      pg: pg,
+      layer: layer,
+      back: back,
+      ava: ava,
+      flip: flip,
+      mode: this.mode,
+      cx: a.left + a.width / 2 - b.left,
+      cy: a.top + a.height / 2 - b.top,
+      size: ava.offsetWidth,
+      W: b.width,
+      H: b.height,
+    };
+    let r;
+    try {
+      r = this.introFn(ctx) || {};
+    } catch {
+      r = {};
+    }
+    // 播了开场，右边那句话一律从「DarkKandaoMaster是最强的！！」开始，6 秒后再照常轮换
+    const q0 = this.quotes[0];
+    this.quoteIndex = 0;
+    clearInterval(this.scramble);
+    this.quoteText.textContent = q0;
+    this.quoteText.parentElement.dataset.len = this.lenTier(q0);
+    this.startQuoteTimer();
+    const pop = Math.max(0, r.pop || 0);
+    // 现有进场从 reveal 起算：翻页时 250ms 后才 reveal，头像本身还有一小段延迟
+    const h0 = Math.max(0, pop - (flip ? 250 : 0) - (this.mode === 'paged' ? 150 : 50));
+    pg.style.setProperty('--h0', h0 + 'ms');
+    this.intro = {
+      layers: [layer, back],
+      cancel: r.cancel,
+      timer: setTimeout(() => this.endIntro(), Math.max(pop, r.end || 0) + 50),
+    };
+  }
+
+  // gone：开场没播完人就翻走了
+  endIntro(gone = false) {
+    const it = this.intro;
+    if (!it) return;
+    this.intro = null;
+    clearTimeout(it.timer);
+    if (gone && it.cancel) it.cancel();
+    it.layers.forEach((el) => el.remove());
+    if (gone && !this.seen[1]) this.pages[1].style.removeProperty('--h0');
+  }
+
   setupObserver() {
     if (this.io) return;
     if (!window.IntersectionObserver) {
@@ -369,6 +453,7 @@ class Home {
       (entries) => {
         entries.forEach((en) => {
           if (en.isIntersecting) {
+            if (en.target.hasAttribute('data-desk')) this.startIntro(false);
             en.target.setAttribute('data-in', '1');
             // 「你好」的方框：头像、卡片跟方框一起进场，先后靠 CSS 里的延迟排
             if (en.target.hasAttribute('data-desk'))
@@ -687,6 +772,8 @@ class Home {
     if (plane) plane.removeAttribute('data-landed');
     clearTimeout(this.revealTimer);
     for (let k = Math.min(from, n) + 1; k < Math.max(from, n); k++) this.reveal(k, true);
+    if (n !== 1) this.endIntro(true);
+    else this.startIntro(!instant);
     if (this.reduced || instant) {
       this.anim = null;
       this.p = n;

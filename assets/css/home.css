@@ -726,21 +726,33 @@ a:hover {
 }
 
 /* 你好页进场：头像先在正中弹出，再移回左栏；文字随后，最后是方框、虚线圈、连线和卡片。
-   --avx 由 home.js 量出（头像中心到内容区中心的水平距离）。 */
+   --avx 由 home.js 量出（头像中心到内容区中心的水平距离）。
+   --h0 是开场占掉的时间（home.js 的 startIntro 写在这一页上），没有开场时是 0。 */
 .kd-hello {
-  --h-pop: 0.15s;
-  --h-move: 0.75s;
-  --h-text: 1.08s;
-  --h-frame: 1.3s;
-  --h-deco: 1.42s;
+  --h-pop: calc(var(--h0, 0s) + 0.15s);
+  --h-move: calc(var(--h0, 0s) + 0.75s);
+  --h-text: calc(var(--h0, 0s) + 1.08s);
+  --h-frame: calc(var(--h0, 0s) + 1.3s);
+  --h-deco: calc(var(--h0, 0s) + 1.42s);
 }
 .kd[data-mode='free'] .kd-hello,
 .kd-pg[data-quick] .kd-hello {
-  --h-pop: 0.05s;
-  --h-move: 0s;
-  --h-text: 0.4s;
-  --h-frame: 0.5s;
-  --h-deco: 0.62s;
+  --h-pop: calc(var(--h0, 0s) + 0.05s);
+  --h-move: var(--h0, 0s);
+  --h-text: calc(var(--h0, 0s) + 0.4s);
+  --h-frame: calc(var(--h0, 0s) + 0.5s);
+  --h-deco: calc(var(--h0, 0s) + 0.62s);
+}
+/* 开场层：一层盖在这一页的内容上，一层垫在内容和纸飞机下面，播完由 home.js 拿掉 */
+.kd-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: clip;
+  pointer-events: none;
+}
+.kd-intro-back {
+  z-index: 0;
 }
 .kd[data-js] .kd-desk[data-rv] {
   opacity: 1;
