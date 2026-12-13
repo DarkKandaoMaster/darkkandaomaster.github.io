@@ -1,31 +1,17 @@
-class Home {
+import { Paged } from './paged.js';
+import { bindNav, bindPat } from './common.js';
+
+class Home extends Paged {
   constructor(root) {
-    this.root = root;
-    this.stage = this.q('[data-stage]');
-    this.pages = this.qa('[data-page]');
-    this.mode = 'free';
-    this.ph = 900;
-    this.page = 0;
-    // 舞台进度 p 用页数计，航线进度 u 额外包含经历页的横移段。
-    this.p = 0;
-    this.u = 0;
+    super(root);
+    // 舞台进度 p 用页数计，航线进度 u 额外包含经历页的横移段（h：经历页横移了几成）。
     this.h = 0;
     this.hx = 0;
     this.hTarget = 0;
     this.travel = 0;
-    this.anim = null;
-    this.flipEnd = -1e9;
-    this.wt = -1e9;
-    this.wa = 0;
-    this.chain = '';
-    this.seen = {};
-    this.mx = 0;
-    this.my = 0;
-    this.tmx = 0;
-    this.tmy = 0;
     this.rot = -3;
     this.flip = 1;
-    this.tick = () => this.frame();
+    this.rv = '[data-rv], .kd-rise, .kd-rvg';
 
     this.quotes = [
       'DarkKandaoMaster是最强的！！',
@@ -40,17 +26,13 @@ class Home {
       '房间里有一扇门，点开看看。',
       'DarkKandaoMaster是最强的！！',
     ];
-    this.pats = 0;
     this.noteCount = 0;
     this.sending = false;
     this.draft = this.q('[data-ask] textarea');
     this.tossButton = this.q('[data-tossbtn]');
     this.count = this.q('.kd-count');
 
-    this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    root.setAttribute('data-js', '1');
     if (this.reduced) {
-      root.setAttribute('data-reduced', '1');
       this.qa('.kd-mq').forEach((row) => {
         row.tabIndex = 0;
       });
@@ -80,19 +62,7 @@ class Home {
   }
 
   bindEvents() {
-    const root = this.root;
-    const nav = this.q('.kd-nav');
-    const current = this.q('.kd-nav a[aria-current="page"]');
-    const resetBubble = () => this.bubbleTo(current);
-    this.qa('a', nav).forEach((el) => {
-      el.addEventListener('mouseenter', () => this.bubbleTo(el));
-      el.addEventListener('focus', () => this.bubbleTo(el));
-    });
-    nav.addEventListener('mouseleave', resetBubble);
-    nav.addEventListener('focusout', (e) => {
-      if (!nav.contains(e.relatedTarget)) resetBubble();
-    });
-    resetBubble();
+    bindNav(this.q('.kd-nav'));
 
     const desk = this.q('[data-desk]');
     if (!this.reduced) {
@@ -105,15 +75,6 @@ class Home {
         desk.style.setProperty('--px', '0');
         desk.style.setProperty('--py', '0');
       });
-      window.addEventListener(
-        'pointermove',
-        (e) => {
-          this.tmx = (e.clientX / innerWidth) * 2 - 1;
-          this.tmy = (e.clientY / Math.min(innerHeight, 1200)) * 2 - 1;
-          this.kick();
-        },
-        { passive: true },
-      );
     }
     this.q('.kd-cue').addEventListener('click', (e) => {
       e.preventDefault();
@@ -130,55 +91,11 @@ class Home {
     this.q('[data-copy="qq"]').addEventListener('click', (e) =>
       this.copy(e.currentTarget, '1026364290', '复制群号'),
     );
-    const pat = this.q('.kd-pat');
-    pat.addEventListener('click', () => this.pat(pat));
+    bindPat(this.q('.kd-pat'), this.q('.kd-bubble'), this.patLines);
     this.draft.addEventListener('input', () => this.updateDraft());
     this.tossButton.addEventListener('click', () => this.tossNote());
 
-    root.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
-    root.addEventListener('touchstart', (e) => this.touchStart(e), { passive: true });
-    root.addEventListener('touchmove', (e) => this.touchMove(e), { passive: false });
-    root.addEventListener('touchend', () => this.touchEnd(), { passive: true });
-    root.addEventListener('touchcancel', () => {
-      this.tx0 = undefined;
-    });
-    root.addEventListener('focusin', (e) => this.focusIn(e));
-    root.addEventListener('scroll', (e) => this.rootScroll(e), true);
-    root.addEventListener('load', () => this.scheduleLayout(), true);
-    document.addEventListener('scroll', () => this.kick(), { capture: true, passive: true });
-    window.addEventListener('keydown', (e) => this.key(e));
-    window.addEventListener('hashchange', () => this.openHash());
-    window.addEventListener('resize', () => {
-      cancelAnimationFrame(this.rzRaf);
-      this.rzRaf = requestAnimationFrame(() => {
-        const previousMode = this.mode;
-        const current =
-          this.mode === 'paged'
-            ? this.pages[this.page]
-            : [...this.pages].reverse().find((page) => page.getBoundingClientRect().top <= 1);
-        this.layout();
-        if (previousMode !== this.mode && current) {
-          if (this.mode === 'paged') {
-            window.scrollTo(0, 0);
-            this.go(this.pages.indexOf(current), true);
-          } else {
-            current.scrollIntoView();
-          }
-        }
-        this.kick();
-      });
-    });
-    new ResizeObserver(() => this.scheduleLayout()).observe(root);
-  }
-
-  openHash() {
-    const page = this.pages.find((section) => section.id && '#' + section.id === location.hash);
-    if (!page) return;
-    if (this.mode === 'paged') this.go(this.pages.indexOf(page), true);
-    else {
-      page.scrollIntoView();
-      this.kick();
-    }
+    super.bindEvents();
   }
 
   async copy(button, text, rest) {
@@ -227,18 +144,6 @@ class Home {
   startQuoteTimer() {
     clearInterval(this.quoteTimer);
     this.quoteTimer = setInterval(() => this.changeQuote(), 6000);
-  }
-
-  pat(button) {
-    const bubble = this.q('.kd-bubble');
-    bubble.textContent = this.patLines[this.pats % this.patLines.length];
-    this.pats += 1;
-    bubble.hidden = false;
-    button.dataset.k = button.dataset.k === 'a' ? 'b' : 'a';
-    clearTimeout(this.bubbleTimer);
-    this.bubbleTimer = setTimeout(() => {
-      bubble.hidden = true;
-    }, 2800);
   }
 
   updateDraft() {
@@ -324,42 +229,10 @@ class Home {
     heat.hidden = false;
   }
 
-  q(sel) {
-    return this.root ? this.root.querySelector(sel) : null;
-  }
-  qa(sel, el) {
-    return Array.prototype.slice.call((el || this.root).querySelectorAll(sel));
-  }
-  clamp(v, a, b) {
-    return Math.min(b, Math.max(a, v));
-  }
-
   lenTier(s) {
     let w = 0;
     for (let i = 0; i < s.length; i++) w += s.charCodeAt(i) < 256 ? 0.55 : 1;
     return w > 19 ? 'l' : 's';
-  }
-
-  bubbleTo(el) {
-    const b = this.q('[data-nav-bubble]');
-    if (!b || !el) return;
-    b.style.width = el.offsetWidth + 'px';
-    b.style.transform = 'translate3d(' + el.offsetLeft + 'px,0,0)';
-    b.style.opacity = '1';
-  }
-
-  /* ---------- 进场 ---------- */
-  // quick：快速连翻时一闪而过的页，「你好」页的头像不再从正中移过去，直接在原位出现
-  reveal(i, quick = false) {
-    const pg = this.pages && this.pages[i];
-    if (!pg || this.seen[i]) return;
-    this.seen[i] = 1;
-    if (quick) pg.setAttribute('data-quick', '1');
-    this.qa('[data-rv], .kd-rise, .kd-rvg', pg).forEach((el) => el.setAttribute('data-in', '1'));
-  }
-
-  revealAll() {
-    this.qa('[data-rv], .kd-rise, .kd-rvg').forEach((el) => el.setAttribute('data-in', '1'));
   }
 
   /* ---------- 开场 ---------- */
@@ -443,40 +316,17 @@ class Home {
     if (gone && !this.seen[1]) this.pages[1].style.removeProperty('--h0');
   }
 
-  setupObserver() {
-    if (this.io) return;
-    if (!window.IntersectionObserver) {
-      this.revealAll();
-      return;
-    }
-    this.io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            if (en.target.hasAttribute('data-desk')) this.startIntro(false);
-            en.target.setAttribute('data-in', '1');
-            // 「你好」的方框：头像、卡片跟方框一起进场，先后靠 CSS 里的延迟排
-            if (en.target.hasAttribute('data-desk'))
-              this.qa('[data-rv]', en.target).forEach((el) => el.setAttribute('data-in', '1'));
-            this.io.unobserve(en.target);
-          }
-        });
-      },
-      { threshold: 0.2 },
-    );
-    this.qa('[data-rv], .kd-rise, .kd-rvg').forEach((el) => {
-      if (el.hasAttribute('data-in')) return;
-      if (el.parentElement.closest('[data-desk]')) return;
-      this.io.observe(el);
-    });
+  /* ---------- 进场（free 模式） ---------- */
+  // 「你好」的方框：头像、卡片跟方框一起进场，先后靠 CSS 里的延迟排，所以方框里面的不单独盯
+  watches(el) {
+    return !el.parentElement.closest('[data-desk]');
   }
 
-  scheduleLayout() {
-    clearTimeout(this.layoutTimer);
-    this.layoutTimer = setTimeout(() => {
-      this.layout();
-      this.kick();
-    }, 90);
+  entered(el) {
+    if (el.hasAttribute('data-desk')) this.startIntro(false);
+    super.entered(el);
+    if (el.hasAttribute('data-desk'))
+      this.qa('[data-rv]', el).forEach((x) => x.setAttribute('data-in', '1'));
   }
 
   /* ---------- 版面和航线 ---------- */
@@ -496,23 +346,11 @@ class Home {
     return { x: o.x, y: o.y, w: el.offsetWidth, h: el.offsetHeight };
   }
 
-  layout() {
-    const root = this.root;
-    if (!root || !this.stage) return;
-    const ih = window.innerHeight,
-      iw = window.innerWidth;
-    const mode = iw >= 900 && ih >= 520 ? 'paged' : 'free';
-    const prevMode = this.mode,
-      prevTravel = this.travel;
-    this.mode = mode;
-    root.setAttribute('data-mode', mode);
-    const ph = ih;
-    this.ph = ph;
-    root.style.setProperty('--ph', ph + 'px');
-    root.style.setProperty('--u', (mode === 'paged' ? ih / 100 : 8).toFixed(3) + 'px');
-    const W = root.clientWidth;
-    this.W = W;
-    root.style.setProperty('--pw', W + 'px');
+  // 内容栏左边距、字号缩放、头像起点
+  beforeReveal(mode) {
+    const root = this.root,
+      ih = this.ph,
+      W = this.W;
     const cl = Math.max(mode === 'free' && W <= 720 ? 20 : 40, (W - 1160) / 2 + 40);
     this.cl = cl;
     const S = this.clamp((mode === 'paged' ? ih / 100 : 8) * 48, 276, 440);
@@ -524,14 +362,15 @@ class Home {
     root.style.setProperty('--ms', (mode === 'free' ? 76 : ms) + 'px');
 
     this.placeAvatar(mode);
-    if (this.reduced) this.revealAll();
-    else if (mode === 'free') this.setupObserver();
-    else if (prevMode !== 'paged') {
-      this.io?.disconnect();
-      this.io = null;
-      this.reveal(this.page);
-    }
+  }
 
+  // 导航、经历页横向轨道、航线
+  afterReveal(mode) {
+    const root = this.root,
+      ph = this.ph,
+      W = this.W,
+      cl = this.cl,
+      prevTravel = this.travel;
     this.showNav(mode === 'paged' ? this.p > 0.5 : -root.getBoundingClientRect().top > ph * 0.5);
 
     // 横向轨道
@@ -554,10 +393,6 @@ class Home {
     if (track)
       track.style.transform =
         mode === 'paged' ? 'translate3d(' + (-this.hx).toFixed(1) + 'px,0,0)' : '';
-    if (mode !== 'paged' && this.stage) this.stage.style.transform = '';
-    if (mode !== 'paged') root.scrollTop = 0;
-
-    this.qa('.kd-vs').forEach((el) => this.updVs(el));
 
     if (mode === 'free') {
       this.pathReady = false;
@@ -753,45 +588,16 @@ class Home {
     this.root.toggleAttribute('data-nav', on);
   }
 
-  ease(t) {
-    return 1 - Math.pow(1 - Math.pow(t, 1.18), 3.6);
-  }
-
-  go(n, instant = false) {
-    if (this.mode !== 'paged') return;
-    n = this.clamp(Math.round(n), 0, this.pages.length - 1);
-    if (n === this.page && !this.anim && !instant) return;
-    const from = this.page;
-    const hEnd = n > 2 ? 1 : n < 2 ? 0 : from > 2 || this.p > 2 ? 1 : 0;
-    this.hTarget = hEnd * this.travel;
-    const uFrom = this.u,
-      uTo = n + (n >= 2 ? hEnd : 0);
-    this.page = n;
-    this.root.setAttribute('data-page', String(n));
+  // 翻到第 2 页（经历）停在横移的哪一头；纸飞机起飞；第 1 页（你好）的开场
+  turnTo(n, from, instant) {
     const plane = this.q('[data-plane]');
     if (plane) plane.removeAttribute('data-landed');
-    clearTimeout(this.revealTimer);
-    for (let k = Math.min(from, n) + 1; k < Math.max(from, n); k++) this.reveal(k, true);
+    const hEnd = n > 2 ? 1 : n < 2 ? 0 : from > 2 || this.p > 2 ? 1 : 0;
+    this.hTarget = hEnd * this.travel;
     if (n !== 1) this.endIntro(true);
     else this.startIntro(!instant);
-    if (this.reduced || instant) {
-      this.anim = null;
-      this.p = n;
-      this.u = uTo;
-      this.hx = this.hTarget;
-      this.flipEnd = performance.now();
-      this.reveal(n);
-      this.arrive(n);
-      if (instant) {
-        cancelAnimationFrame(this.raf);
-        this.frame();
-      } else this.kick();
-      return;
-    }
-    const dur = 900;
-    this.anim = { from: this.p, to: n, uFrom: uFrom, uTo: uTo, t0: performance.now(), dur: dur };
-    this.revealTimer = setTimeout(() => this.reveal(n), 250);
-    this.kick();
+    if (this.reduced || instant) this.hx = this.hTarget;
+    return n + (n >= 2 ? hEnd : 0);
   }
 
   arrive(n) {
@@ -801,98 +607,20 @@ class Home {
     }
   }
 
-  vsCan(el, dy) {
-    const max = el.scrollHeight - el.clientHeight;
-    if (max <= 1) return false;
-    const cur = el === this.vsEl ? this.vsTarget : el.scrollTop;
-    return dy > 0 ? cur < max - 1 : cur > 1;
+  /* ---------- 经历页的横向轨道 ---------- */
+  wheelIn(dx, dy, push) {
+    if (!(this.page === 2 && this.travel > 0)) return false;
+    const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+    if (d !== 0 && (d > 0 ? this.hTarget < this.travel - 0.5 : this.hTarget > 0.5)) {
+      this.hTarget = this.clamp(this.hTarget + d, 0, this.travel);
+      this.chain = 'h';
+      this.kick();
+      return true;
+    }
+    return this.chain === 'h' && !push;
   }
 
-  wheel(e) {
-    if (e.ctrlKey || this.mode !== 'paged') return;
-    e.preventDefault();
-    const now = performance.now();
-    let dy = e.deltaY,
-      dx = e.deltaX;
-    if (e.deltaMode === 1) {
-      dy *= 36;
-      dx *= 36;
-    } else if (e.deltaMode === 2) {
-      dy *= this.ph;
-      dx *= this.ph;
-    }
-    const gap = now - this.wt,
-      prevA = this.wa;
-    this.wt = now;
-    this.wa = Math.abs(dy);
-    // 一串连续的滚轮里：先连着三次没变大（惯性在衰减，或鼠标匀速一格格滚），之后突然明显变大，才算用户重新发了一次力
-    if (gap >= 300) this.dec = 0;
-    const push = gap >= 300 || ((this.dec || 0) >= 3 && this.wa > prevA + 2 && this.wa >= 6);
-    if (this.wa <= prevA) this.dec = (this.dec || 0) + 1;
-    else if (push) this.dec = 0;
-    if (this.anim) return;
-    const since = now - this.flipEnd;
-    const fresh =
-      since < 1600 ? gap >= 120 || Math.abs(dy) > prevA + 2 : Math.abs(dy) + Math.abs(dx) >= 4;
-    // 翻页刚结束时，触控板惯性的尾巴（间隔短、越来越小）一律吞掉
-    if (this.postFlip) {
-      if (since < 1600 && !fresh) return;
-      this.postFlip = false;
-    }
-    const vs = e.target && e.target.closest ? e.target.closest('[data-vscroll]') : null;
-    if (vs && dy !== 0 && Math.abs(dy) >= Math.abs(dx)) {
-      if (this.vsCan(vs, dy)) {
-        if (this.vsEl !== vs) {
-          this.vsEl = vs;
-          this.vsTarget = vs.scrollTop;
-        }
-        this.vsTarget = this.clamp(this.vsTarget + dy, 0, vs.scrollHeight - vs.clientHeight);
-        this.chain = 'v';
-        this.kick();
-        return;
-      }
-      if (this.chain === 'v' && !push) return;
-    }
-    if (this.page === 2 && this.travel > 0) {
-      const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-      if (d !== 0 && (d > 0 ? this.hTarget < this.travel - 0.5 : this.hTarget > 0.5)) {
-        this.hTarget = this.clamp(this.hTarget + d, 0, this.travel);
-        this.chain = 'h';
-        this.kick();
-        return;
-      }
-      if (this.chain === 'h' && !push) return;
-    }
-    if (dy === 0) return;
-    if (this.chain && !push) return;
-    this.chain = '';
-    if (!fresh) return;
-    this.go(this.page + (dy > 0 ? 1 : -1));
-  }
-
-  key(e) {
-    if (this.mode !== 'paged') return;
-    const t = e.target;
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (t instanceof Element && t.closest('textarea, input, select, [contenteditable]')) return;
-    const k = e.key;
-    if (t instanceof Element && t.closest('a, button') && (k === ' ' || k === 'Spacebar')) return;
-    let dir = 0;
-    if (k === 'PageDown' || k === 'ArrowDown' || k === ' ' || k === 'Spacebar') dir = 1;
-    else if (k === 'PageUp' || k === 'ArrowUp') dir = -1;
-    else if (k === 'Home') {
-      e.preventDefault();
-      this.go(0);
-      return;
-    } else if (k === 'End') {
-      e.preventDefault();
-      this.go(this.pages.length - 1);
-      return;
-    }
-    if (!dir) return;
-    if (t instanceof Element && t.matches('.kd-vs[tabindex]') && this.vsCan(t, dir)) return;
-    e.preventDefault();
-    if (this.anim) return;
+  keyIn(dir) {
     if (
       this.page === 2 &&
       this.travel > 0 &&
@@ -900,29 +628,12 @@ class Home {
     ) {
       this.hTarget = this.clamp(this.hTarget + dir * this.W * 0.55, 0, this.travel);
       this.kick();
-      return;
+      return true;
     }
-    this.go(this.page + dir);
+    return false;
   }
 
-  touchStart(e) {
-    if (this.mode !== 'paged' || !e.touches[0]) return;
-    const t = e.touches[0];
-    this.tx0 = this.tx = t.clientX;
-    this.ty0 = this.ty = t.clientY;
-    this.tUsedH = false;
-    this.tVs = e.target && e.target.closest ? e.target.closest('[data-vscroll]') : null;
-  }
-
-  touchMove(e) {
-    if (this.mode !== 'paged' || !e.touches[0]) return;
-    const t = e.touches[0];
-    const ddx = this.tx - t.clientX,
-      ddy = this.ty - t.clientY;
-    this.tx = t.clientX;
-    this.ty = t.clientY;
-    if (this.tVs && Math.abs(ddy) >= Math.abs(ddx) && this.vsCan(this.tVs, ddy)) return;
-    e.preventDefault();
+  touchIn(ddx, ddy) {
     if (this.page === 2 && !this.anim && this.travel > 0) {
       const d = Math.abs(ddx) > Math.abs(ddy) ? ddx : ddy;
       if (d > 0 ? this.hTarget < this.travel - 0.5 : this.hTarget > 0.5) {
@@ -933,31 +644,11 @@ class Home {
     }
   }
 
-  touchEnd() {
-    if (this.mode !== 'paged' || this.tx0 === undefined) return;
-    const dy = this.ty0 - this.ty,
-      dx = this.tx0 - this.tx;
-    const vsMoved =
-      this.tVs && this.tVs.scrollHeight > this.tVs.clientHeight + 1 && this.vsCan(this.tVs, dy);
-    if (!this.anim && !this.tUsedH && !vsMoved && Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx))
-      this.go(this.page + (dy > 0 ? 1 : -1));
-    this.tx0 = undefined;
-  }
-
-  focusIn(e) {
-    if (this.mode !== 'paged') return;
-    const pg = e.target && e.target.closest ? e.target.closest('[data-page]') : null;
-    const i = pg ? this.pages.indexOf(pg) : -1;
-    this.root.scrollTop = 0;
-    this.root.scrollLeft = 0;
-    if (pg) {
-      pg.scrollTop = 0;
-      pg.scrollLeft = 0;
-    }
-    if (i >= 0 && (i !== this.page || this.anim)) this.go(i, true);
+  // Tab 到轨道里看不全的卡片：把它挪到中间
+  focused(el, i) {
     const tr = this.q('[data-track]');
-    if (i === 2 && tr && tr.contains(e.target) && this.travel > 0) {
-      const r = e.target.getBoundingClientRect();
+    if (i === 2 && tr && tr.contains(el) && this.travel > 0) {
+      const r = el.getBoundingClientRect();
       if (r.right > this.W - this.cl || r.left < this.cl) {
         this.hTarget = this.clamp(this.hTarget + r.left - this.W / 2, 0, this.travel);
         this.kick();
@@ -965,34 +656,8 @@ class Home {
     }
   }
 
-  rootScroll(e) {
-    const t = e.target;
-    if (t === this.root) {
-      if (this.mode === 'paged' && (this.root.scrollTop || this.root.scrollLeft)) {
-        this.root.scrollTop = 0;
-        this.root.scrollLeft = 0;
-      }
-      return;
-    }
-    if (t && t.classList && t.classList.contains('kd-vs')) this.updVs(t);
-    else if (
-      this.mode === 'paged' &&
-      t &&
-      t.hasAttribute &&
-      (t.hasAttribute('data-page') || t.hasAttribute('data-trackwrap'))
-    ) {
-      t.scrollTop = 0;
-      t.scrollLeft = 0;
-    } else if (this.mode === 'free') this.kick();
-  }
-
-  updVs(el) {
-    const max = el.scrollHeight - el.clientHeight;
-    el.toggleAttribute('data-ov', max > 2);
-    if (max > 2 && el.getAttribute('role') === 'region') el.tabIndex = 0;
-    else el.removeAttribute('tabindex');
-    el.toggleAttribute('data-top', el.scrollTop > 2);
-    el.toggleAttribute('data-end', el.scrollTop >= max - 2);
+  noScroll(t) {
+    return super.noScroll(t) || t.hasAttribute('data-trackwrap');
   }
 
   /* ---------- 提问墙 ---------- */
@@ -1131,68 +796,18 @@ class Home {
   }
 
   /* ---------- 每帧 ---------- */
-  kick() {
-    if (!this.raf) this.raf = requestAnimationFrame(this.tick);
-  }
-
-  frame() {
-    this.raf = 0;
+  onFrame() {
     const root = this.root;
-    if (!root) return;
-    const now = performance.now();
     let again = false;
-
-    this.mx += (this.tmx - this.mx) * 0.08;
-    this.my += (this.tmy - this.my) * 0.08;
-    if (Math.abs(this.tmx - this.mx) + Math.abs(this.tmy - this.my) > 0.002) again = true;
-    if (!this.reduced) {
-      root.style.setProperty('--mx', this.mx.toFixed(4));
-      root.style.setProperty('--my', this.my.toFixed(4));
-    }
-
-    if (this.vsEl) {
-      const el = this.vsEl,
-        cur = el.scrollTop,
-        d = this.vsTarget - cur;
-      if (Math.abs(d) < 1) {
-        el.scrollTop = this.vsTarget;
-        this.vsEl = null;
-      } else {
-        let s = d * 0.24;
-        if (Math.abs(s) < 1) s = d > 0 ? 1 : -1;
-        el.scrollTop = cur + s;
-        again = true;
-      }
-      this.updVs(el);
-    }
-
     const track = this.q('[data-track]'),
       bar = this.q('[data-runway-bar]');
     if (this.mode === 'paged') {
-      if (this.anim) {
-        const a = this.anim,
-          t = this.clamp((now - a.t0) / a.dur, 0, 1),
-          e = this.ease(t);
-        this.p = a.from + (a.to - a.from) * e;
-        this.u = a.uFrom + (a.uTo - a.uFrom) * e;
-        if (t >= 1) {
-          this.p = a.to;
-          this.u = a.uTo;
-          this.anim = null;
-          this.flipEnd = now;
-          this.postFlip = true;
-          this.arrive(a.to);
-        } else again = true;
-      }
       if (!this.reduced && Math.abs(this.hTarget - this.hx) > 0.3) {
         this.hx += (this.hTarget - this.hx) * 0.16;
         again = true;
       } else this.hx = this.hTarget;
       this.h = this.travel > 0 ? this.hx / this.travel : this.page > 2 ? 1 : 0;
       if (!this.anim) this.u = this.p + (this.p >= 2 ? this.h : 0);
-      const ph = this.ph;
-      if (this.stage)
-        this.stage.style.transform = 'translate3d(0,' + (-this.p * ph).toFixed(2) + 'px,0)';
       root.style.setProperty('--hp', this.reduced ? '0' : this.clamp(this.p, 0, 1).toFixed(4));
       const navOn = this.p > 0.5;
       if (navOn !== root.hasAttribute('data-nav')) this.showNav(navOn);
@@ -1212,11 +827,7 @@ class Home {
       }
       this.u = 0;
     }
-
-    if (this.pathReady) {
-      if (this.placePlane()) again = true;
-    }
-    if (again) this.kick();
+    return again;
   }
 
   placePlane() {
