@@ -844,13 +844,7 @@
                 </div>
               </article>
 
-              <div
-                class="kd-col2 kd-vs"
-                data-vscroll=""
-                data-col2=""
-                role="region"
-                aria-label="AI 使用经历和用量热力图"
-              >
+              <div class="kd-col2" data-col2="">
                 <article
                   class="kd-card kd-aicard"
                   data-rv="card"
@@ -859,164 +853,154 @@
                   <header class="kd-card-hd" style="margin-bottom: 4px">
                     <h3>AI 使用经历</h3>
                   </header>
-                  <ol class="kd-tl" style="--dw: 124px; --gap: var(--agap)">
-                    <li style="--i: 0">
-                      <i class="kd-dot" aria-hidden="true"></i
-                      ><i class="kd-stem" aria-hidden="true"></i
-                      ><span class="kd-tl-d">大一 2024~2025</span>
-                      <div>
-                        学古法编程、算法，大一暑假在 AI 辅助下几乎手敲 QuickSay
-                        做出了第一个面向大众的产品。
+                  <div
+                    class="kd-aiscroll kd-vs"
+                    data-vscroll=""
+                    role="region"
+                    aria-label="AI 使用经历和用量热力图"
+                  >
+                    <ol class="kd-tl" style="--dw: 124px; --gap: var(--agap)">
+                      <li style="--i: 0">
+                        <i class="kd-dot" aria-hidden="true"></i
+                        ><i class="kd-stem" aria-hidden="true"></i
+                        ><span class="kd-tl-d">大一 2024~2025</span>
+                        <div>
+                          学古法编程、算法，大一暑假在 AI 辅助下几乎手敲 QuickSay
+                          做出了第一个面向大众的产品。
+                        </div>
+                      </li>
+                      <li style="--i: 1">
+                        <i class="kd-dot" aria-hidden="true"></i
+                        ><i class="kd-stem" aria-hidden="true"></i
+                        ><span class="kd-tl-d">大二 2025~2026</span>
+                        <div>
+                          在老师引导下了解深度学习、老师他们研究的课题，然后做了一些实际用不到的最多只能用于参赛的项目。
+                        </div>
+                      </li>
+                      <li style="--i: 2">
+                        <i class="kd-dot" aria-hidden="true"></i
+                        ><i class="kd-stem" aria-hidden="true"></i
+                        ><span class="kd-tl-d">2026.4 之前</span>
+                        <div>一直通过网页端对话 web coding。ChatGPT、Claude、Gemini 都在用。</div>
+                      </li>
+                      <li style="--i: 3">
+                        <i class="kd-dot" aria-hidden="true"></i
+                        ><i class="kd-stem" aria-hidden="true"></i
+                        ><span class="kd-tl-d">2026.5</span>
+                        <div>开始接触 Codex，用了免费的一个月 ChatGPT plus。</div>
+                      </li>
+                      <li style="--i: 4">
+                        <i class="kd-dot" aria-hidden="true"></i
+                        ><i class="kd-stem" aria-hidden="true"></i
+                        ><span class="kd-tl-d">2026.5 ~ 2026.6</span>
+                        <div>
+                          只买一个 ChatGPT/Claude
+                          <strong style="color: var(--skyink)">20 美元</strong
+                          >套餐，另一个就不买了。
+                        </div>
+                      </li>
+                      <li style="--i: 5">
+                        <i class="kd-dot" aria-hidden="true"></i
+                        ><i class="kd-stem" aria-hidden="true"></i
+                        ><span class="kd-tl-d">2026.7 ~ 2026.8</span>
+                        <div>
+                          ChatGPT、Claude
+                          <strong style="color: var(--skyink)">20 美元</strong>套餐都买。
+                        </div>
+                      </li>
+                      <li style="--i: 6">
+                        <i class="kd-dot" aria-hidden="true"></i
+                        ><i class="kd-stem" aria-hidden="true"></i
+                        ><span class="kd-tl-d">2026.9</span>
+                        <div>
+                          买 ChatGPT <strong style="color: var(--skyink)">100 美元</strong>套餐。
+                        </div>
+                      </li>
+                      <li style="--i: 7">
+                        <i class="kd-dot" aria-hidden="true"></i
+                        ><i class="kd-stem" aria-hidden="true"></i
+                        ><span class="kd-tl-d">2026.9</span>
+                        <div>
+                          买 Claude <strong style="color: var(--skyink)">100 美元</strong>套餐。
+                        </div>
+                      </li>
+                      <li style="--i: 8">
+                        <i class="kd-dot" aria-hidden="true"></i
+                        ><i class="kd-stem" aria-hidden="true"></i
+                        ><span class="kd-tl-d">2026.10</span>
+                        <div>
+                          同时持有一个 Claude max 5x、一个 Claude pro、一个 ChatGPT pro、一个 X
+                          Premium、一个 Gemini pro。
+                        </div>
+                      </li>
+                    </ol>
+                    <section class="kd-heatcard">
+                      <div class="kd-heatbox" style="padding-bottom: 4px">
+                        <noscript
+                          ><img
+                            src="assets/img/ai-usage-heatmap.webp"
+                            alt="Claude Code 本地会话用量热力图，2026 年 5 月起逐月变深"
+                            width="1249"
+                            height="319"
+                            loading="lazy"
+                            decoding="async"
+                        /></noscript>
+                        <div
+                          class="kd-heat"
+                          hidden
+                          role="img"
+                          aria-label="用量热力图：2025 年 10 月 27 日到 2026 年 11 月 1 日共 53 周，其中 163 天有用量记录，2026 年 9 月之后最密。"
+                          style="
+                            display: grid;
+                            grid-template-columns: 26px auto;
+                            gap: 8px 8px;
+                            width: max-content;
+                          "
+                        >
+                          <span></span>
+                          <div
+                            data-heat-months=""
+                            aria-hidden="true"
+                            style="
+                              position: relative;
+                              height: 16px;
+                              font-size: 12px;
+                              color: #5a6c8a;
+                            "
+                          ></div>
+                          <div
+                            aria-hidden="true"
+                            style="
+                              display: grid;
+                              grid-template-rows: repeat(7, 14px);
+                              gap: 3px;
+                              font-size: 11.5px;
+                              line-height: 14px;
+                              color: #5a6c8a;
+                            "
+                          >
+                            <span>一</span><span></span><span>三</span><span></span><span>五</span
+                            ><span></span><span>日</span>
+                          </div>
+                          <div
+                            data-heat-weeks=""
+                            aria-hidden="true"
+                            style="display: flex; gap: 3px"
+                          ></div>
+                        </div>
                       </div>
-                    </li>
-                    <li style="--i: 1">
-                      <i class="kd-dot" aria-hidden="true"></i
-                      ><i class="kd-stem" aria-hidden="true"></i
-                      ><span class="kd-tl-d">大二 2025~2026</span>
-                      <div>
-                        在老师引导下了解深度学习、老师他们研究的课题，然后做了一些实际用不到的最多只能用于参赛的项目。
-                      </div>
-                    </li>
-                    <li style="--i: 2">
-                      <i class="kd-dot" aria-hidden="true"></i
-                      ><i class="kd-stem" aria-hidden="true"></i
-                      ><span class="kd-tl-d">2026.4 之前</span>
-                      <div>一直通过网页端对话 web coding。ChatGPT、Claude、Gemini 都在用。</div>
-                    </li>
-                    <li style="--i: 3">
-                      <i class="kd-dot" aria-hidden="true"></i
-                      ><i class="kd-stem" aria-hidden="true"></i><span class="kd-tl-d">2026.5</span>
-                      <div>开始接触 Codex，用了免费的一个月 ChatGPT plus。</div>
-                    </li>
-                    <li style="--i: 4">
-                      <i class="kd-dot" aria-hidden="true"></i
-                      ><i class="kd-stem" aria-hidden="true"></i
-                      ><span class="kd-tl-d">2026.5 ~ 2026.6</span>
-                      <div>
-                        只买一个 ChatGPT/Claude
-                        <strong style="color: var(--skyink)">20 美元</strong>套餐，另一个就不买了。
-                      </div>
-                    </li>
-                    <li style="--i: 5">
-                      <i class="kd-dot" aria-hidden="true"></i
-                      ><i class="kd-stem" aria-hidden="true"></i
-                      ><span class="kd-tl-d">2026.7 ~ 2026.8</span>
-                      <div>
-                        ChatGPT、Claude
-                        <strong style="color: var(--skyink)">20 美元</strong>套餐都买。
-                      </div>
-                    </li>
-                    <li style="--i: 6">
-                      <i class="kd-dot" aria-hidden="true"></i
-                      ><i class="kd-stem" aria-hidden="true"></i><span class="kd-tl-d">2026.9</span>
-                      <div>
-                        买 ChatGPT <strong style="color: var(--skyink)">100 美元</strong>套餐。
-                      </div>
-                    </li>
-                    <li style="--i: 7">
-                      <i class="kd-dot" aria-hidden="true"></i
-                      ><i class="kd-stem" aria-hidden="true"></i><span class="kd-tl-d">2026.9</span>
-                      <div>
-                        买 Claude <strong style="color: var(--skyink)">100 美元</strong>套餐。
-                      </div>
-                    </li>
-                    <li style="--i: 8">
-                      <i class="kd-dot" aria-hidden="true"></i
-                      ><i class="kd-stem" aria-hidden="true"></i
-                      ><span class="kd-tl-d">2026.10</span>
-                      <div>
-                        同时持有一个 Claude max 5x、一个 Claude pro、一个 ChatGPT pro、一个 X
-                        Premium、一个 Gemini pro。
-                      </div>
-                    </li>
-                  </ol>
-                </article>
-                <article
-                  class="kd-card kd-heatcard"
-                  data-rv="card"
-                  style="--rd: 0.34s; --tilt: 2deg"
-                >
-                  <header class="kd-card-hd" style="flex-wrap: wrap; margin-bottom: 2px">
-                    <h3>用量热力图</h3>
-                  </header>
-                  <div class="kd-heatbox" style="padding-bottom: 4px">
-                    <noscript
-                      ><img
-                        src="assets/img/ai-usage-heatmap.webp"
-                        alt="Claude Code 本地会话用量热力图，2026 年 5 月起逐月变深"
-                        width="1249"
-                        height="319"
-                        loading="lazy"
-                        decoding="async"
-                    /></noscript>
-                    <div
-                      class="kd-heat"
-                      hidden
-                      role="img"
-                      aria-label="用量热力图：2025 年 10 月 27 日到 2026 年 11 月 1 日共 53 周，其中 163 天有用量记录，2026 年 9 月之后最密。"
-                      style="
-                        display: grid;
-                        grid-template-columns: 26px auto;
-                        gap: 8px 8px;
-                        width: max-content;
-                      "
-                    >
-                      <span></span>
-                      <div
-                        data-heat-months=""
-                        aria-hidden="true"
-                        style="position: relative; height: 16px; font-size: 12px; color: #5a6c8a"
-                      ></div>
-                      <div
-                        aria-hidden="true"
+                      <p
                         style="
-                          display: grid;
-                          grid-template-rows: repeat(7, 14px);
-                          gap: 3px;
-                          font-size: 11.5px;
-                          line-height: 14px;
+                          margin: 0;
+                          padding-top: var(--htm);
+                          font-size: 13.5px;
                           color: #5a6c8a;
                         "
                       >
-                        <span>一</span><span></span><span>三</span><span></span><span>五</span
-                        ><span></span><span>日</span>
-                      </div>
-                      <div
-                        data-heat-weeks=""
-                        aria-hidden="true"
-                        style="display: flex; gap: 3px"
-                      ></div>
-                    </div>
+                        4~8 月份有空档是因为本地会话被 Claude Code 默认设置给清理掉了。
+                      </p>
+                    </section>
                   </div>
-                  <div
-                    class="kd-heat-key"
-                    style="
-                      display: flex;
-                      align-items: center;
-                      justify-content: space-between;
-                      gap: 12px 24px;
-                      flex-wrap: wrap;
-                      margin-top: var(--htm);
-                      font-size: 13.5px;
-                      color: #44587a;
-                    "
-                  >
-                    <span data-heat-tip="" style="font-variant-numeric: tabular-nums"
-                      >把鼠标放到格子上，看是哪一天。</span
-                    >
-                    <span
-                      aria-hidden="true"
-                      style="display: flex; align-items: center; gap: 4px; color: #5a6c8a"
-                      >少<i class="kd-cell" style="--lv: 0%; margin-left: 4px"></i
-                      ><i class="kd-cell" style="--lv: 26%"></i
-                      ><i class="kd-cell" style="--lv: 52%"></i
-                      ><i class="kd-cell" style="--lv: 78%"></i
-                      ><i class="kd-cell" style="--lv: 100%; margin-right: 4px"></i>多</span
-                    >
-                  </div>
-                  <p style="margin: 0; padding-top: var(--htm); font-size: 13.5px; color: #5a6c8a">
-                    4~8 月份有空档是因为本地会话被 Claude Code 默认设置给清理掉了。
-                  </p>
                 </article>
               </div>
             </div>
@@ -1962,7 +1946,7 @@
                 </p>
               </div>
               <div class="kd-land" data-land="" aria-hidden="true">
-                <div class="kd-land-line" data-rv="line" style="--rd: 0.35s"></div>
+                <div class="kd-land-line" data-rv="line" style="--rd: 0.15s"></div>
                 <img
                   loading="lazy"
                   decoding="async"

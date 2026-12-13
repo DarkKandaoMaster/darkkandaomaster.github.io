@@ -978,8 +978,24 @@ a:hover {
 .kd-col2 .kd-tl {
   line-height: var(--alh);
 }
-.kd-col2.kd-vs[data-ov] {
+/* 内容放不下时在卡片里面滚：标题不动，下面的经历和热力图滚，滚动条贴着卡片右边框内侧 */
+.kd-col2 .kd-aicard {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding-right: 10px;
+}
+.kd-aiscroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding-right: 18px;
+}
+.kd-aiscroll.kd-vs[data-ov] {
   --fb: 26px;
+}
+/* 热力图接在 AI 使用经历下面，同一张卡片里 */
+.kd-heatcard {
+  flex: none;
+  margin-top: var(--apad);
 }
 .kd-heatcard .kd-cell {
   width: 14px;
@@ -1425,6 +1441,30 @@ a:hover {
   height: 0;
   border-top: 1.5px dashed #9db8de;
 }
+/* 纸飞机快落到虚线上时，落点那一段先铺成实线（飞机落在 42% 处），两边仍是虚线 */
+.kd-land-line::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  width: 44%;
+  top: -1.75px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--sky) 0%, transparent),
+    var(--sky) 22%,
+    var(--sky) 86%,
+    color-mix(in oklab, var(--sky) 0%, transparent)
+  );
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.35s ease;
+}
+.kd-land[data-near] .kd-land-line::after {
+  transform: none;
+  transition: transform 0.5s var(--out) 0.5s;
+}
 .kd-plane-still {
   position: absolute;
   left: 30%;
@@ -1708,7 +1748,7 @@ a:hover {
 .kd:not([data-js]) *::after {
   animation: none !important;
 }
-.kd:not([data-js]) :is(.kd-pat, .kd-copy, .kd-heat-key) {
+.kd:not([data-js]) :is(.kd-pat, .kd-copy) {
   visibility: hidden;
 }
 .kd:not([data-js]) .kd-win {

@@ -167,29 +167,6 @@ test.describe('宽屏翻页', () => {
     await expect(page.locator('[data-f="patch"]')).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('封面的三个目录直接翻到对应的步，重复点也有效', async ({ page }) => {
-    for (const [name, step] of [
-      ['QuickSay', 1],
-      ['LineHush', 2],
-      ['还有这些', 3],
-    ]) {
-      await page.goto('/work.html');
-      await settled(page, 0);
-      const link = page.getByRole('navigation', { name: '本页目录' }).getByRole('link', { name });
-      await link.click();
-      await settled(page, step);
-      await expect(page).not.toHaveURL(/#/);
-    }
-    await page.goto('/work.html');
-    await settled(page, 0);
-    const toc = page.getByRole('navigation', { name: '本页目录' });
-    await toc.getByRole('link', { name: 'LineHush' }).click();
-    await settled(page, 2);
-    await press(page, 0, 'Home');
-    await toc.getByRole('link', { name: 'LineHush' }).click();
-    await settled(page, 2);
-  });
-
   for (const [id, step] of [
     ['quicksay', 1],
     ['linehush', 2],
@@ -215,7 +192,6 @@ test.describe('宽屏翻页', () => {
       const current = pages.nth(n);
       if (n === 0) {
         await expect(current).toHaveAttribute('data-in', '1');
-        await expect(current.locator('.kd-toc a').last()).toHaveCSS('opacity', '1');
       } else {
         await expect(current.locator('[data-rv]').first()).toHaveAttribute('data-in', '1');
         await expect(current.locator('[data-rv]').last()).toHaveCSS('opacity', '1');

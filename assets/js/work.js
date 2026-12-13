@@ -48,6 +48,7 @@ class WorkPage extends Paged {
     this.rot = 0;
     this.flip = 1;
     this.lastS = 0;
+    this.land = 0;
     this.lastMode = '';
 
     this.layout();
@@ -72,16 +73,6 @@ class WorkPage extends Paged {
       button.addEventListener('click', () => this.pickTab(button.dataset.f));
     }
     this.filterBubbleTo(true);
-
-    // 封面的三个目录：翻页时直接翻到那一步（不改地址，重复点同一个也有效），窄屏时是普通锚点
-    const tocSteps = { '#quicksay': 1, '#linehush': 2, '#skills': MORE };
-    this.qa('.kd-toc a').forEach((link) => {
-      link.addEventListener('click', (e) => {
-        if (this.mode !== 'paged') return;
-        e.preventDefault();
-        this.go(tocSteps[link.getAttribute('href')]);
-      });
-    });
 
     this.patButton.disabled = false;
     bindPat(this.patButton, this.patBubble, patLines);
@@ -576,7 +567,8 @@ class WorkPage extends Paged {
     const rwY = rw.y + 1;
     const landPt = this.landing(B('[data-foot]'), pw);
 
-    // 停靠点：K0 封面标题右侧；K1、K2 两栏中间竖线上、圆点下方；K3–K7 跑道线从左到右；K8 页脚线上
+    // 停靠点：K0 封面标题右侧；K1、K2 两栏中间竖线上、圆点下方；K3–K8 跑道线从左到右（最后一个面板正好到头）；
+    // K9 页脚线上，不对应哪一步：到最后一步停稳后自己接着飞下去（见 placePlane 的 land）
     const sx = Math.max(title.x + title.w + 150, W * 0.58),
       sy = title.y + title.h * 0.52;
     const dk = wp1.h / 2 + 10 + pw * 0.36;
@@ -585,7 +577,7 @@ class WorkPage extends Paged {
       [c1[0], c1[1] + dk],
       [c2[0], c2[1] + dk],
     ];
-    for (let s = 0; s < 5; s++) K.push([rw.x + (rw.w * s) / 4, rwY]);
+    for (let s = 0; s < 6; s++) K.push([rw.x + (rw.w * s) / 5, rwY]);
     const r1b = row1.y + row1.h,
       r2b = row2.y + row2.h;
     const lane = Math.min(W - 22, Math.max((W + rw.x + rw.w) / 2, rw.x + rw.w + 40));
@@ -606,7 +598,8 @@ class WorkPage extends Paged {
       { p: K[4], k: 4, line: true },
       { p: K[5], k: 5, line: true },
       { p: K[6], k: 6, line: true },
-      { p: K[7], k: 7, line: true, tout: 'h' },
+      { p: K[7], k: 7, line: true },
+      { p: K[8], k: 8, line: true, tout: 'h' },
       { p: [lane, rwY + 90], v: 1 },
     ];
     // 降落：从右边空白往左拐要等过了最后一个面板的卡片底边（矮窗口里卡片离页脚线很近，
@@ -614,13 +607,16 @@ class WorkPage extends Paged {
     const lastGrid = this.panels[this.panels.length - 1].querySelector('.kd-grid');
     const gb = this.box(lastGrid);
     const room = landPt[1] - (gb.y + gb.h + 10);
-    if (room >= 90)
+    // 从竖直往下转成往左的拐弯放大：竖线早点收住，中间加一个斜着的点，飞机慢慢转过来再调头
+    if (room >= 90) {
+      const turn = Math.min(150, room + 40);
       pts.push(
-        { p: [lane, landPt[1] - 90], v: 1 },
-        { p: [landPt[0] + Math.min(230, (lane - landPt[0]) * 0.6), landPt[1] - 24] },
+        { p: [lane, landPt[1] - turn], v: 1 },
+        { p: [lane - 70, landPt[1] - 46] },
+        { p: [landPt[0] + Math.min(230, (lane - 70 - landPt[0]) * 0.55), landPt[1] - 20] },
       );
-    else pts.push({ p: [lane, landPt[1] - Math.max(34, room)], v: 1 });
-    pts.push({ p: landPt, k: 8 });
+    } else pts.push({ p: [lane, landPt[1] - Math.max(34, room)], v: 1 });
+    pts.push({ p: landPt, k: 9 });
     this.buildRoute(pts);
     this.wps = [
       { el: this.q('[data-wp="1"]'), l: this.wpL[0] },
@@ -889,7 +885,7 @@ class WorkPage extends Paged {
     if (this.mode === 'paged') {
       root.toggleAttribute('data-past-hero', this.p > 0.5);
       if (this.rwBar) {
-        const b = this.reduced ? (this.page - MORE) / 4 : (this.u - MORE) / 4;
+        const b = this.reduced ? (this.page - MORE) / 5 : (this.u - MORE) / 5;
         this.rwBar.style.transform = 'scaleX(' + this.clamp(b, 0, 1).toFixed(4) + ')';
       }
       return false;
@@ -930,12 +926,25 @@ class WorkPage extends Paged {
     let again = false,
       l,
       u = 0,
+      landE = 0,
       moving;
     if (paged) {
       u = this.reduced ? this.page : this.u;
-      l = this.lenAt(u);
+      // 最后一步：先沿跑道线飞到头，停稳后接着飞到页脚线上降落；往回翻时边退边回到跑道线
+      const now = performance.now(),
+        want = this.page === LAST && !this.anim ? 1 : 0;
+      if (this.reduced) this.land = want;
+      else if (this.land !== want) {
+        const dt = Math.min(64, now - (this.landAt || now));
+        this.land = this.clamp(this.land + (want ? dt / 1800 : -dt / 600), 0, 1);
+        this.landAt = now;
+        again = true;
+      } else this.landAt = 0;
+      landE = this.land * this.land * (3 - 2 * this.land);
+      l = this.lenAt(u) + landE * (this.L - this.cum[LAST]);
       moving = true;
     } else {
+      this.land = 0;
       const s = Math.max(0, -this.root.getBoundingClientRect().top);
       moving = !this.reduced;
       l = moving ? this.lenAtY(this.targetY(s)) : 0;
@@ -944,7 +953,16 @@ class WorkPage extends Paged {
     const a = this.calc.getPointAtLength(Math.max(0, l - 6)),
       b = this.calc.getPointAtLength(Math.min(this.L, l + 6));
     let ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-    if (l > this.L - 2) ang = 172;
+    // 快落地时把上下浮动收到 0、机头转平：到线上时已经是停稳的姿态，不会落地后再晃一下
+    const calm = paged
+      ? 1 - this.clamp((this.land - 0.55) / 0.45, 0, 1)
+      : this.clamp((this.L - l) / 260, 0, 1);
+    const amp = (calm * calm * (3 - 2 * calm)).toFixed(3);
+    if (amp !== this.amp) {
+      this.amp = amp;
+      plane.style.setProperty('--amp', amp);
+    }
+    ang += (((((172 - ang) % 360) + 540) % 360) - 180) * (1 - amp);
     let x = p.x,
       y = p.y,
       sc,
@@ -955,7 +973,7 @@ class WorkPage extends Paged {
         t = this.clamp(t, 0, 1);
         return t * t * (3 - 2 * t);
       };
-      sc = u <= 2 ? 0.7 : u < 3 ? 0.7 - 0.2 * sm(u - 2) : u <= 7 ? 0.5 : 0.5 + 0.14 * sm(u - 7);
+      sc = u <= 2 ? 0.7 : u < 3 ? 0.7 - 0.2 * sm(u - 2) : 0.5 + 0.14 * landE;
     } else sc = l > this.L - 2 ? 0.64 : 0.7;
     if (this.introOn) {
       intro = this.clamp((performance.now() - this.t0) / 1900, 0, 1);
@@ -979,17 +997,21 @@ class WorkPage extends Paged {
     if (c > 0.18) this.flipT = -1;
     else if (c < -0.18) this.flipT = 1;
     else if (!this.flipT) this.flipT = 1;
-    let rotT = this.flipT > 0 ? ang - 197 : ang + 17;
-    while (rotT > 180) rotT -= 360;
-    while (rotT < -180) rotT += 360;
-    rotT = this.flipT > 0 ? this.clamp(rotT, -78, 38) : this.clamp(rotT, -38, 78);
     if (this.first === undefined) {
       this.first = 1;
-      this.rot = rotT;
       this.flip = this.flipT;
     }
-    this.rot += (rotT - this.rot) * 0.14;
     this.flip += (this.flipT - this.flip) * 0.16;
+    // 角度按「现在画面上朝哪边」算：翻面时机身压扁到最薄的那一帧才换成另一面的等价角度，
+    // 机头方向一直连续，不会先甩一大圈再翻过来（比如从竖直往下转成往左降落的拐弯）
+    const fs = this.flip < 0 ? -1 : 1;
+    const wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
+    if (this.fs && fs !== this.fs) this.rot = wrap(this.rot + (fs > 0 ? -214 : 214));
+    let rotT = wrap(fs > 0 ? ang - 197 : ang + 17);
+    rotT = fs > 0 ? this.clamp(rotT, -78, 38) : this.clamp(rotT, -38, 78);
+    if (this.fs === undefined) this.rot = rotT;
+    this.fs = fs;
+    this.rot += (rotT - this.rot) * 0.14;
     if (Math.abs(rotT - this.rot) > 0.2 || Math.abs(this.flipT - this.flip) > 0.01) again = true;
     const w = plane.offsetWidth,
       h = (w * 272) / 418;
@@ -1021,6 +1043,12 @@ class WorkPage extends Paged {
       this.landed = landed;
       plane.toggleAttribute('data-landed', landed);
       this.foot.toggleAttribute('data-landed', landed);
+    }
+    // 页脚线上那段实线在飞机落地之前就铺好：翻页时降落飞到三成、长页面里离终点 420px 以内就亮
+    const near = flying && (landed || (paged ? this.land > 0.3 : l > this.L - 420));
+    if (near !== !!this.near) {
+      this.near = near;
+      this.foot.toggleAttribute('data-near', near);
     }
     return again;
   }

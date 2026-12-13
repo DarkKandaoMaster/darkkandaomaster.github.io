@@ -156,7 +156,6 @@ class Home extends Paged {
     const heat = this.q('.kd-heat');
     const months = this.q('[data-heat-months]');
     const weeks = this.q('[data-heat-weeks]');
-    const tip = this.q('[data-heat-tip]');
     const levels =
       '0'.repeat(175) +
       '0000002' +
@@ -187,8 +186,6 @@ class Home extends Paged {
       '4444434' +
       '4434444' +
       '4344433';
-    const weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-    const names = ['没有记录', '少', '偏少', '偏多', '多'];
     const mix = [0, 26, 52, 78, 100];
     for (const [week, name] of [
       [1, '11月'],
@@ -214,14 +211,10 @@ class Home extends Paged {
       week.style.cssText = 'display:flex;flex-direction:column;gap:3px';
       for (let r = 0; r < 7; r++) {
         const level = Number(levels[c * 7 + r]);
-        const date = new Date(Date.UTC(2025, 9, 27 + c * 7 + r)).toISOString().slice(0, 10);
         const cell = document.createElement('i');
         cell.className = 'kd-cell';
         cell.style.setProperty('--lv', mix[level] + '%');
         cell.style.setProperty('--d', c * 13 + r * 24 + 'ms');
-        cell.addEventListener('mouseenter', () => {
-          tip.textContent = date + ' ' + weekdays[r] + ' · 用量：' + names[level];
-        });
         week.append(cell);
       }
       weeks.append(week);
@@ -281,6 +274,16 @@ class Home extends Paged {
       W: b.width,
       H: b.height,
     };
+    // 横带播完才接着起飞绕圈（later）：本页的进场先扣住，等绕圈真的开始了（onLoop）再按它的时刻放出来。
+    // 页面卡的时候定时器会晚到，事先算好的 CSS 延迟就会让卡片、文字赶在动画前面出来
+    const it = { layers: [layer, back], hold: null };
+    ctx.onLoop = (pop, end) => {
+      if (this.intro !== it) return;
+      pg.style.setProperty('--h0', Math.max(0, pop - (this.mode === 'paged' ? 150 : 50)) + 'ms');
+      clearTimeout(it.timer);
+      it.timer = setTimeout(() => this.endIntro(), Math.max(pop, end) + 50);
+      this.releaseIntro(it);
+    };
     let r;
     try {
       r = this.introFn(ctx) || {};
@@ -298,11 +301,23 @@ class Home extends Paged {
     // 现有进场从 reveal 起算：翻页时 250ms 后才 reveal，头像本身还有一小段延迟
     const h0 = Math.max(0, pop - (flip ? 250 : 0) - (this.mode === 'paged' ? 150 : 50));
     pg.style.setProperty('--h0', h0 + 'ms');
-    this.intro = {
-      layers: [layer, back],
-      cancel: r.cancel,
-      timer: setTimeout(() => this.endIntro(), Math.max(pop, r.end || 0) + 50),
-    };
+    it.cancel = r.cancel;
+    if (r.later) it.hold = [];
+    it.timer = setTimeout(() => this.endIntro(), Math.max(pop, r.end || 0) + 50);
+    this.intro = it;
+  }
+
+  // 放出开场期间扣住的进场
+  releaseIntro(it) {
+    const hold = it.hold;
+    it.hold = null;
+    if (hold) hold.forEach((f) => f());
+  }
+
+  reveal(i, quick = false) {
+    const it = this.intro;
+    if (i === 1 && !quick && it && it.hold) it.hold.push(() => super.reveal(i, quick));
+    else super.reveal(i, quick);
   }
 
   // gone：开场没播完人就翻走了
@@ -314,6 +329,7 @@ class Home extends Paged {
     if (gone && it.cancel) it.cancel();
     it.layers.forEach((el) => el.remove());
     if (gone && !this.seen[1]) this.pages[1].style.removeProperty('--h0');
+    this.releaseIntro(it);
   }
 
   /* ---------- 进场（free 模式） ---------- */
@@ -323,10 +339,15 @@ class Home extends Paged {
   }
 
   entered(el) {
-    if (el.hasAttribute('data-desk')) this.startIntro(false);
-    super.entered(el);
-    if (el.hasAttribute('data-desk'))
+    if (!el.hasAttribute('data-desk')) return super.entered(el);
+    this.startIntro(false);
+    const show = () => {
+      super.entered(el);
       this.qa('[data-rv]', el).forEach((x) => x.setAttribute('data-in', '1'));
+    };
+    const it = this.intro;
+    if (it && it.hold) it.hold.push(show);
+    else show();
   }
 
   /* ---------- 版面和航线 ---------- */
@@ -592,6 +613,9 @@ class Home extends Paged {
   turnTo(n, from, instant) {
     const plane = this.q('[data-plane]');
     if (plane) plane.removeAttribute('data-landed');
+    // 结尾那条虚线：往最后一页飞时就开始铺实线，飞机落地前铺好
+    const land = this.q('[data-land]');
+    if (land) land.toggleAttribute('data-near', n === 6);
     const hEnd = n > 2 ? 1 : n < 2 ? 0 : from > 2 || this.p > 2 ? 1 : 0;
     this.hTarget = hEnd * this.travel;
     if (n !== 1) this.endIntro(true);

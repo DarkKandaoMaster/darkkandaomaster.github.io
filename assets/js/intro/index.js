@@ -38,9 +38,12 @@ export default function play(ctx) {
   const t2 = setTimeout(() => {
     thaw();
     a = playLoop({ ...ctx, flip: false, hold: hold });
+    // 绕圈真正开始的这一刻告诉 home.js，它按这个时刻放出本页的进场
+    if (ctx.onLoop) ctx.onLoop(a.pop, a.end);
     home.kick();
   }, at);
   return {
+    later: true,
     pop: at + (!paged ? 560 : freeze ? 515 : 520),
     end: at + 1300,
     cancel: () => {
