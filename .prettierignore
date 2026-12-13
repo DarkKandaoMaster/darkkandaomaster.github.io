@@ -1,13 +1,4 @@
-node_modules/
-dist/
-test-results/
-playwright-report/
-AGENTS.md
+# Prettier 同时读 .gitignore，那里忽略的目录不用在这里重复
 assets/vendor/
 assets/fonts/
-assets/*.svg
 package-lock.json
-_待删除/
-private/
-.claude/
-待用素材/
