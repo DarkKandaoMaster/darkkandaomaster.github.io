@@ -364,10 +364,10 @@ class Home {
 
   /* ---------- 开场 ---------- */
   // 每次打开页面后第一次看到「你好」页，头像弹出之前先播一段开场。
-  // 用的是 assets/js/intro/d.js（它再调 a.js 和 c.js）。
+  // 用的是 assets/js/intro/index.js（它再调 cutin.js 和 loop.js）。
   loadIntro() {
     if (this.reduced) return null;
-    return import('./intro/d.js').then(
+    return import('./intro/index.js').then(
       (m) => {
         this.introFn = m.default;
       },
