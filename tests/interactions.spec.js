@@ -25,7 +25,11 @@ test('主导航依次显示首页、作品、房间，并能在三页间往返',
 test('从房间推门进入小屋，再从小屋返回 3D 房间', async ({ page }) => {
   await page.goto('/room.html');
   const visibleDoor = page.locator('a.rm-door:visible, a.rm-doorbtn:visible').first();
-  if (await visibleDoor.isVisible()) {
+  // 门是 3D 场景里的热点，只在浏览器有 WebGL 时出现；有没有 WebGL 看运行环境（无 GPU 的机器常常没有），
+  // 所以先等「门出现」或「页面判定没有 WebGL」二者之一，只有后者才直接打开门的地址。
+  const noWebgl = page.locator('.kd.no-webgl');
+  await expect(visibleDoor.or(noWebgl)).toBeVisible();
+  if (!(await noWebgl.count())) {
     // 3D 房间的鼠标点击由画布处理，门的链接可以用键盘打开。
     await visibleDoor.press('Enter');
   } else {

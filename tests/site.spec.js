@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { readdirSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
+import { pages } from '../scripts/site-files.mjs';
 
 const publicOrigin = 'https://darkkandaomaster.com';
 const newPages = ['/', '/work.html', '/room.html', '/dorm.html'];
@@ -15,13 +18,26 @@ test('公开页面没有求职字样，简历保留求职意向', async ({ page 
   await expect(page.locator('main')).toContainText('求职意向');
 });
 
-test('页面、脚本和样式没有手机号', async ({ request }) => {
-  const paths = [
-    ...publicPages,
-    ...['home', 'work', 'room', 'dorm', 'site'].map((name) => `/assets/js/${name}.js`),
-    ...['home', 'work', 'room', 'dorm'].map((name) => `/assets/css/${name}.css`),
-  ];
-  for (const path of paths) {
+// 会发布的全部文本文件：所有页面、assets/css/*.css、assets/js/**/*.js、assets/data/*.json
+// （第三方的 assets/vendor/ 不在其中）
+const root = resolve(import.meta.dirname, '..');
+const filesIn = (dir, pattern) =>
+  readdirSync(resolve(root, dir), { recursive: true })
+    .filter((name) => pattern.test(name))
+    .map((name) => `${dir}/${name.split(sep).join('/')}`);
+const publishedTextFiles = [
+  ...pages,
+  ...filesIn('assets/css', /\.css$/),
+  ...filesIn('assets/js', /\.js$/),
+  ...filesIn('assets/data', /\.json$/),
+];
+
+test('页面、脚本、样式和数据没有手机号', async ({ request }) => {
+  expect(publishedTextFiles).toEqual(
+    expect.arrayContaining(['index.html', 'assets/css/site.css', 'assets/js/intro/index.js']),
+  );
+  // 清单从仓库里取，内容从服务器取：CI 里查的是发布用的 dist/
+  for (const path of [...publicPages, ...publishedTextFiles.map((file) => `/${file}`)]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
     expect(await response.text(), path).not.toMatch(/(?<!\d)1[3-9]\d{9}(?!\d)/);

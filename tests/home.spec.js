@@ -118,6 +118,44 @@ test('「你好」页进场：头像先在正中，结束后回到左栏原位�
   expect(Math.abs(end)).toBeLessThan(1);
 });
 
+// 开场模块是页面打开后现取的；等网络空闲再翻页，确保模块和特写图都到了
+const flipToHello = async (page) => {
+  await page.mouse.move(300, 40);
+  await page.mouse.wheel(0, 120);
+  await expect(page.locator('.kd')).toHaveAttribute('data-page', '1');
+};
+
+test('「你好」页开场：取了特写图，播完拿掉开场层，右边那句话是「最强」', async ({ page }) => {
+  const requested = [];
+  page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const quote = page.locator('[data-quote-text]');
+  const strongest = 'DarkKandaoMaster是最强的！！';
+  // 先等那句话轮换走，才看得出开场把它换回了「最强」
+  await expect(quote).not.toHaveText(strongest, { timeout: 10000 });
+
+  await flipToHello(page);
+  const intro = page.locator('.kd-intro');
+  await expect(intro).toHaveCount(2);
+  await expect(intro).toHaveCount(0, { timeout: 8000 });
+  expect(await quote.textContent()).toBe(strongest);
+  expect(requested).toContain('/assets/img/kd/cutin.webp');
+});
+
+test('「你好」页开场：特写图加载失败时照样播完，头像正常出现', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route('**/assets/img/kd/cutin.webp', (route) => route.abort());
+  await page.goto('/', { waitUntil: 'networkidle' });
+
+  await flipToHello(page);
+  const intro = page.locator('.kd-intro');
+  await expect(intro).toHaveCount(2);
+  await expect(intro).toHaveCount(0, { timeout: 8000 });
+  await expect(page.locator('[data-ava]')).toHaveCSS('opacity', '1');
+  expect(errors).toEqual([]);
+});
+
 test('复制邮箱和群号', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/#contact');
@@ -239,8 +277,14 @@ test('减少动效模式下通过 axe 的 WCAG A／AA 检查', async ({ page }) 
       await page.goto(`/#${id}`);
       await expect(page.locator(`#${id}`)).toBeInViewport();
     }
-    // 顶栏换页时颜色有一小段过渡，等它停下来再查对比度
-    await page.waitForTimeout(800);
+    // 顶栏换页时颜色、位置有一小段过渡，等顶栏里的过渡都结束再查对比度
+    // （getAnimations 会先算一遍样式，刚触发的过渡也算在内）
+    if (id !== 'hero') await expect(page.locator('.kd')).toHaveAttribute('data-nav', '');
+    await page
+      .locator('.kd-navwrap')
+      .evaluate((nav) =>
+        Promise.allSettled(nav.getAnimations({ subtree: true }).map((a) => a.finished)),
+      );
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
       .analyze();
