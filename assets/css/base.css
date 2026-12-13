@@ -154,6 +154,70 @@
   pointer-events: none;
 }
 
+/* 翻页舞台（首页、作品页，脚本是 assets/js/paged.js）：宽屏时（data-mode="paged"）整页不滚动，
+   舞台 .kd-stage 里的每一页 .kd-pg 一屏高，脚本整屏平移舞台；窄屏时各页自己把高度放开。
+   房间页的 .kd-navwrap 在 room.css 里另有定位，宿舍页的 .kd-stage 在 dorm.css 里另有定位，都会覆盖这里 */
+body:has(.kd[data-mode='paged']) {
+  overflow: hidden;
+}
+.kd[data-mode='paged'] {
+  height: var(--ph);
+  overflow: hidden;
+}
+.kd-stage {
+  position: relative;
+}
+.kd[data-mode='paged'] .kd-stage {
+  will-change: transform;
+}
+.kd-pg {
+  position: relative;
+  display: flow-root;
+  height: var(--ph);
+}
+/* 页内标题行：左上角的宋体标题，字号跟着窗口高度（--u 是窗口高度的 1%）收放 */
+.kd-head {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  margin-top: 20px;
+}
+.kd-h2 {
+  margin: 0;
+  font-family: var(--song);
+  font-weight: 300;
+  font-size: clamp(30px, calc(var(--u) * 5.6), 54px);
+  line-height: 1.15;
+  letter-spacing: 0.12em;
+  color: #10213a;
+  white-space: nowrap;
+}
+/* 导航和左下角大头的外层：平时吸在窗口顶部、底部，翻页时钉在整页的右上角、左下角 */
+.kd-navwrap {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 40;
+}
+.kd[data-mode='paged'] .kd-navwrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+.kd-mascotwrap {
+  position: sticky;
+  bottom: 0;
+  height: 0;
+  z-index: 35;
+}
+.kd[data-mode='paged'] .kd-mascotwrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
 /* 纸飞机和航线（首页、作品页）：飞机上下浮动、航线描边；减少动效时不画飞机身后那条已飞过的线 */
 .kd-trail path {
   fill: none;

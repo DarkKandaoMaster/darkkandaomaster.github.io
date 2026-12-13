@@ -43,9 +43,16 @@ test('从房间推门进入小屋，再从小屋返回 3D 房间', async ({ page
   await expect(page).toHaveURL(/\/room\.html$/);
 });
 
-for (const id of ['quicksay', 'linehush', 'skills', 'scripts']) {
+// 1440x900 是作品页的翻页模式：锚点所在的那一步（#skills 是第 3 步，#scripts 在第 6 步）
+for (const [id, step] of [
+  ['quicksay', '1'],
+  ['linehush', '2'],
+  ['skills', '3'],
+  ['scripts', '6'],
+]) {
   test(`直接打开作品页锚点 #${id} 时对应段落进入视口`, async ({ page }) => {
     await page.goto(`/work.html#${id}`);
+    await expect(page.locator('.kd')).toHaveAttribute('data-page', step);
     await expect(page.locator(`#${id}`)).toBeInViewport();
   });
 }

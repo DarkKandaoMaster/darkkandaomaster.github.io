@@ -78,6 +78,10 @@ export class Paged {
   wheelIn(dx, dy, push) {
     return false;
   }
+  // 这一下滚轮按哪个轴的位移算（惯性过滤和翻页方向都用它）；默认竖轴
+  wheelAxis(dx, dy) {
+    return dy;
+  }
   keyIn(dir) {
     return false;
   }
@@ -100,6 +104,10 @@ export class Paged {
   // paged 模式下这个元素被浏览器滚动了要不要拉回 0
   noScroll(t) {
     return t.hasAttribute('data-page');
+  }
+  // free 模式下现在看到的是哪一页（改窗口切到 paged 时翻到它）
+  pageAt() {
+    return [...this.pages].reverse().find((page) => page.getBoundingClientRect().top <= 1);
   }
 
   /* ---------- 进场 ---------- */
@@ -244,10 +252,7 @@ export class Paged {
       cancelAnimationFrame(this.rzRaf);
       this.rzRaf = requestAnimationFrame(() => {
         const previousMode = this.mode;
-        const current =
-          this.mode === 'paged'
-            ? this.pages[this.page]
-            : [...this.pages].reverse().find((page) => page.getBoundingClientRect().top <= 1);
+        const current = this.mode === 'paged' ? this.pages[this.page] : this.pageAt();
         this.layout();
         if (previousMode !== this.mode && current) {
           if (this.mode === 'paged') {
@@ -293,10 +298,11 @@ export class Paged {
       dy *= this.ph;
       dx *= this.ph;
     }
+    const d = this.wheelAxis(dx, dy);
     const gap = now - this.wt,
       prevA = this.wa;
     this.wt = now;
-    this.wa = Math.abs(dy);
+    this.wa = Math.abs(d);
     // 一串连续的滚轮里：先连着三次没变大（惯性在衰减，或鼠标匀速一格格滚），之后突然明显变大，才算用户重新发了一次力
     if (gap >= 300) this.dec = 0;
     const push = gap >= 300 || ((this.dec || 0) >= 3 && this.wa > prevA + 2 && this.wa >= 6);
@@ -305,7 +311,7 @@ export class Paged {
     if (this.anim) return;
     const since = now - this.flipEnd;
     const fresh =
-      since < 1600 ? gap >= 120 || Math.abs(dy) > prevA + 2 : Math.abs(dy) + Math.abs(dx) >= 4;
+      since < 1600 ? gap >= 120 || Math.abs(d) > prevA + 2 : Math.abs(dy) + Math.abs(dx) >= 4;
     // 翻页刚结束时，触控板惯性的尾巴（间隔短、越来越小）一律吞掉
     if (this.postFlip) {
       if (since < 1600 && !fresh) return;
@@ -326,11 +332,11 @@ export class Paged {
       if (this.chain === 'v' && !push) return;
     }
     if (this.wheelIn(dx, dy, push)) return;
-    if (dy === 0) return;
+    if (d === 0) return;
     if (this.chain && !push) return;
     this.chain = '';
     if (!fresh) return;
-    this.go(this.page + (dy > 0 ? 1 : -1));
+    this.go(this.page + (d > 0 ? 1 : -1));
   }
 
   key(e) {

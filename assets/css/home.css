@@ -2,9 +2,6 @@ body {
   margin: 0;
   background: #f4f8fd;
 }
-body:has(.kd[data-mode='paged']) {
-  overflow: hidden;
-}
 a {
   color: #1a5fc0;
 }
@@ -53,24 +50,9 @@ a:hover {
   transform: translate3d(84px, 70px, 0) rotate(-8deg) scale(0.9);
 }
 
-/* 舞台与分页 */
+/* 舞台与分页：舞台、页、标题行的公共规则在 base.css 的「翻页舞台」一节 */
 .kd {
   overflow-x: clip;
-}
-.kd-stage {
-  position: relative;
-}
-.kd-pg {
-  position: relative;
-  display: flow-root;
-  height: var(--ph);
-}
-.kd[data-mode='paged'] {
-  height: var(--ph);
-  overflow: hidden;
-}
-.kd[data-mode='paged'] .kd-stage {
-  will-change: transform;
 }
 .kd-z {
   position: relative;
@@ -82,36 +64,8 @@ a:hover {
   margin: 0 auto;
   padding: 0 40px;
 }
-.kd-head {
-  display: flex;
-  align-items: center;
-  height: 56px;
-  margin-top: 20px;
-}
-.kd-h2 {
-  margin: 0;
-  font-family: var(--song);
-  font-weight: 300;
-  font-size: clamp(30px, calc(var(--u) * 5.6), 54px);
-  line-height: 1.15;
-  letter-spacing: 0.12em;
-  color: #10213a;
-  white-space: nowrap;
-}
 
-/* 导航：外框和链接在 base.css；这里是吸顶或翻页时的定位、跟随气泡，以及翻过首屏（data-nav）才出现 */
-.kd-navwrap {
-  position: sticky;
-  top: 0;
-  height: 0;
-  z-index: 40;
-}
-.kd[data-mode='paged'] .kd-navwrap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-}
+/* 导航：外框、链接和吸顶或翻页时的定位在 base.css；这里是跟随气泡，以及翻过首屏（data-nav）才出现 */
 .kd-nav {
   transition: transform 0.6s var(--out);
 }
@@ -1521,19 +1475,7 @@ a:hover {
   color: #5a6c8a;
 }
 
-/* 左下角的 Q 版大头：位置、尺寸和出场条件；歪头、呼吸、摸头回弹在 base.css */
-.kd-mascotwrap {
-  position: sticky;
-  bottom: 0;
-  height: 0;
-  z-index: 35;
-}
-.kd[data-mode='paged'] .kd-mascotwrap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-}
+/* 左下角的 Q 版大头：尺寸和出场条件；外层的定位和歪头、呼吸、摸头回弹在 base.css */
 .kd-mascot {
   position: absolute;
   left: -22px;

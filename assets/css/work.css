@@ -68,7 +68,7 @@ a:hover {
   margin-bottom: -0.28em;
 }
 
-/* 导航：外框和链接在 base.css；这里是横向平移（--navx）、收起（data-navhide）、跟随气泡和开场后的淡入下落 */
+/* 导航：外框、链接和外层的定位在 base.css；这里是横向平移（--navx）、收起（data-navhide）、跟随气泡和开场后的淡入下落 */
 .kd-nav {
   transform: translate3d(var(--navx, 0), 0, 0);
   transition: transform 0.6s var(--out);
@@ -153,6 +153,65 @@ a:hover {
   margin: 0 auto;
   padding-left: 40px;
   padding-right: 40px;
+}
+
+/* 舞台和四屏（封面、QuickSay、LineHush、还有这些）：长页面时各屏按内容排开；
+   翻页时一屏一个窗口高，见文件末尾「宽屏翻页」一节。舞台、.kd-pg 的公共规则在 base.css。
+   后三屏包在 .kd-body 里、页脚放在它后面：长页面的层叠和改成翻页之前一样（截图逐像素相同） */
+.kd-stage {
+  z-index: 1;
+}
+.kd-body {
+  position: relative;
+  z-index: 1;
+}
+.kd[data-mode='free'] .kd-pg {
+  height: auto;
+}
+/* 长页面里两栏这两屏不定位（和改成翻页之前一样，免得排版取整差出一点） */
+.kd[data-mode='free'] .kd-feature {
+  position: static;
+}
+.kd-cover {
+  z-index: 1;
+  padding-top: 168px;
+  padding-bottom: 24px;
+}
+.kd-cover h1 {
+  font-size: clamp(76px, 10vw, 150px);
+}
+.kd-qs {
+  padding-top: 112px;
+  padding-bottom: 84px;
+}
+.kd-lh {
+  padding-top: 84px;
+  padding-bottom: 96px;
+}
+.kd-more {
+  padding-top: 132px;
+  padding-bottom: 40px;
+}
+.kd-more-h2 {
+  font-size: clamp(40px, 4.4vw, 62px);
+}
+.kd-more-sub {
+  margin: 14px 0 0 4px;
+}
+/* 一组卡片在 DOM 里拆成一两个面板（翻页时一个面板一屏）：长页面时第二个面板接在第一个后面，间距同卡片间距 */
+.kd-pnl + .kd-pnl {
+  margin-top: 20px;
+}
+/* 翻页时「还有这些」标题下的跑道线，长页面不显示 */
+.kd-rwy {
+  display: none;
+}
+.kd-footer {
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
+  padding-top: 136px;
+  padding-bottom: 34px;
 }
 
 /* 页头 */
@@ -335,6 +394,18 @@ a:hover {
     transform: scale(3.2);
   }
 }
+.kd-ttlrow {
+  margin-top: 20px;
+}
+.kd-sub {
+  margin: 14px 0 0;
+}
+.kd-desc {
+  margin: 20px 0 0;
+}
+.kd-desc2 {
+  margin: 12px 0 0;
+}
 .kd-appicon {
   display: block;
   flex: none;
@@ -510,7 +581,7 @@ a:hover {
 }
 
 /* 演示舞台（之后换成视频） */
-.kd-stage {
+.kd-demo {
   position: relative;
   aspect-ratio: 16/10;
   border-radius: 24px;
@@ -532,7 +603,7 @@ a:hover {
     transform 0.6s var(--out),
     box-shadow 0.5s;
 }
-.kd-stage:hover {
+.kd-demo:hover {
   box-shadow: 0 30px 70px rgba(16, 55, 120, 0.16);
 }
 .kd-sheen {
@@ -548,7 +619,7 @@ a:hover {
   transition: opacity 0.4s;
   z-index: 9;
 }
-.kd-stage:hover .kd-sheen {
+.kd-demo:hover .kd-sheen {
   opacity: 1;
 }
 .kd-par {
@@ -2206,7 +2277,7 @@ a:hover {
   transform: none;
 }
 
-/* 左下角的 Q 版大头：尺寸和出场条件；歪头、呼吸、摸头回弹在 base.css */
+/* 左下角的 Q 版大头：尺寸和出场条件；外层的定位和歪头、呼吸、摸头回弹在 base.css */
 .kd-mascot {
   position: absolute;
   left: -22px;
@@ -2221,6 +2292,8 @@ a:hover {
   transform: none;
 }
 .kd-bubble {
+  left: 96px;
+  bottom: 104px;
   white-space: nowrap;
   animation: kd-pop 0.5s var(--spring);
 }
@@ -2369,4 +2442,179 @@ a:hover {
     max-width: calc(100vw - 86px);
     white-space: normal;
   }
+}
+
+/* ---------- 宽屏翻页（data-mode="paged"，脚本在 work.js） ----------
+   舞台四屏：封面、QuickSay、LineHush、「还有这些」；「还有这些」这一屏的标题、标签条、跑道线、页脚钉住不动，
+   六个面板叠在中间，脚本左右推着换。这里只改容器和间距，卡片、演示本身的样式不动。
+   --u 是窗口高度的 1%，矮窗口按它收紧间距 */
+.kd[data-mode='paged'] .kd-mascot {
+  width: var(--ms);
+  height: var(--ms);
+}
+.kd[data-mode='paged'] .kd-bubble {
+  left: calc(var(--ms) * 0.7);
+  bottom: calc(var(--ms) * 0.76);
+}
+/* 快速连翻时一闪而过的那一步：进场直接到位 */
+.kd[data-mode='paged']
+  [data-quick]
+  :is([data-rv], [data-ln], .kd-rise > span, .kd-feat li, .kd-rule, .kd-toc a, .kd-gh i) {
+  transition-duration: 0s;
+  transition-delay: 0s;
+}
+
+/* 封面：标题块整体竖向居中略偏上（块的中心在窗口高度 46% 处） */
+.kd[data-mode='paged'] .kd-cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 0;
+  padding-bottom: calc(var(--ph) * 0.08);
+}
+.kd[data-mode='paged'] .kd-cover h1 {
+  font-size: min(clamp(76px, 10vw, 150px), calc(var(--u) * 18));
+}
+
+/* QuickSay、LineHush：两栏在页内竖向居中；上面至少让出右上角导航的高度 */
+.kd[data-mode='paged'] .kd-feature {
+  display: flex;
+  flex-direction: column;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.kd[data-mode='paged'] .kd-feature::before,
+.kd[data-mode='paged'] .kd-feature::after {
+  content: '';
+  flex: 1 1 74px;
+}
+.kd[data-mode='paged'] .kd-feature::before {
+  flex-shrink: 0;
+}
+.kd[data-mode='paged'] .kd-row {
+  flex: none;
+}
+.kd[data-mode='paged'] .kd-row h2 {
+  font-size: min(clamp(46px, 4.8vw, 68px), max(46px, calc(var(--u) * 7.7 - 1px)));
+}
+.kd[data-mode='paged'] .kd-ttlrow {
+  margin-top: clamp(6px, calc(var(--u) * 5.4 - 28.5px), 20px);
+}
+.kd[data-mode='paged'] .kd-sub {
+  margin-top: clamp(4px, calc(var(--u) * 3.85 - 20.6px), 14px);
+}
+.kd[data-mode='paged'] .kd-desc {
+  margin-top: clamp(8px, calc(var(--u) * 4.6 - 21.5px), 20px);
+}
+.kd[data-mode='paged'] .kd-desc2 {
+  margin-top: clamp(4px, calc(var(--u) * 3.1 - 15.7px), 12px);
+}
+.kd[data-mode='paged'] .kd-feat {
+  margin-top: clamp(10px, calc(var(--u) * 4.6 - 19.5px), 22px);
+  gap: clamp(6px, calc(var(--u) * 2.3 - 8.8px), 12px);
+}
+.kd[data-mode='paged'] .kd-stats {
+  margin-top: clamp(10px, calc(var(--u) * 7.7 - 39.2px), 30px);
+  padding-block: clamp(8px, calc(var(--u) * 3.85 - 16.6px), 18px);
+}
+.kd[data-mode='paged'] .kd-stats dd {
+  font-size: min(clamp(34px, 3.2vw, 46px), max(28px, calc(var(--u) * 6.9 - 16.3px)));
+}
+.kd[data-mode='paged'] .kd-tags {
+  margin-top: clamp(10px, calc(var(--u) * 4.6 - 19.5px), 22px);
+}
+.kd[data-mode='paged'] .kd-acts {
+  margin-top: clamp(10px, calc(var(--u) * 6.15 - 29.4px), 26px);
+  row-gap: clamp(8px, calc(var(--u) * 0.8 + 3px), 10px);
+}
+
+/* 还有这些：标题行（和首页「经历」同一个位置和字号），标题右边是标签条，副标题在标题正下方 */
+.kd[data-mode='paged'] .kd-more {
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: clip;
+}
+.kd[data-mode='paged'] [data-skin] {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: 56px auto;
+  align-items: center;
+  column-gap: clamp(20px, calc(var(--u) * 3.6), 40px);
+  padding-top: 20px;
+}
+.kd[data-mode='paged'] .kd-more-hd {
+  display: contents;
+}
+.kd[data-mode='paged'] .kd-more-h2 {
+  grid-area: 1 / 1;
+  font-size: clamp(30px, calc(var(--u) * 5.6), 54px);
+}
+.kd[data-mode='paged'] .kd-more-sub {
+  grid-area: 2 / 1 / 3 / 3;
+  align-self: start;
+  justify-self: start;
+  margin-top: clamp(-2px, calc(var(--u) * 2.4 - 17.5px), 9px);
+}
+.kd[data-mode='paged'] .kd-fwrap {
+  grid-area: 1 / 2;
+  justify-self: start;
+  position: relative;
+  top: auto;
+  margin-top: 0;
+}
+.kd[data-mode='paged'] .kd-fbar {
+  flex-wrap: nowrap;
+}
+.kd[data-mode='paged'] .kd-fbtn[data-f='all'] {
+  display: none;
+}
+/* 跑道线：横贯内容栏，纸飞机缩小后沿它平飞，飞过的部分是蓝色实线；位置（--rwy）由脚本按副标题量出 */
+.kd[data-mode='paged'] .kd-rwy {
+  display: block;
+  position: absolute;
+  top: var(--rwy, 150px);
+  left: max(40px, calc(50% - 580px));
+  right: max(40px, calc(50% - 580px));
+  height: 2px;
+  border-radius: 2px;
+  background: #d6e3f3;
+  overflow: hidden;
+}
+.kd-rwy i {
+  display: block;
+  height: 100%;
+  background: var(--sky);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+/* 面板区：跑道线下方到页脚上方；六个面板叠在这里，每个占满窗口宽，那一行卡片在面板区里竖向居中 */
+.kd[data-mode='paged'] .kd-groups,
+.kd[data-mode='paged'] .kd-grp {
+  display: contents;
+}
+.kd[data-mode='paged'] .kd-pnl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--pt, 180px);
+  bottom: var(--pb, 60px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  padding: 0 max(40px, calc(50% - 580px));
+  will-change: transform;
+}
+/* 页脚：钉在舞台最底下（就是「还有这些」这一屏的底部），一行，比长页面紧凑 */
+.kd[data-mode='paged'] .kd-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
+  padding-top: 0;
+  padding-bottom: clamp(2px, calc(var(--u) - 4px), 10px);
+}
+.kd[data-mode='paged'] .kd-foot {
+  padding-top: 0;
 }

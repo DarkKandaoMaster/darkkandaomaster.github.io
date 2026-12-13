@@ -50,10 +50,11 @@ for (const path of newPages) {
     page.on('request', (request) => requests.push(new URL(request.url())));
     await page.goto(path, { waitUntil: 'networkidle' });
 
-    const pagedHome = page.locator('.kd[data-mode="paged"]');
-    if (path === '/' && (await pagedHome.count())) {
+    // 首页和作品页宽屏时是一屏一页的翻页：按 End 翻到最后一页
+    const paged = page.locator('.kd[data-mode="paged"]');
+    if (await paged.count()) {
       await page.keyboard.press('End');
-      await expect(pagedHome).toHaveAttribute('data-page', '6');
+      await expect(paged).toHaveAttribute('data-page', path === '/' ? '6' : '8');
     } else {
       await page.evaluate(() =>
         window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
