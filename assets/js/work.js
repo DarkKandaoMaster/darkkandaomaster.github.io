@@ -535,7 +535,9 @@ class WorkPage extends Paged {
     if (rwEl) {
       const rw = Math.round(pw * 0.64 * 2.3);
       rwEl.style.setProperty('--rww', rw + 'px');
-      rwEl.style.setProperty('--rwl', Math.round(landX - foot.x - rw * 0.42) + 'px');
+      // 这段实线当飞机的影子用：每帧按飞机的位置摆，见 placeShadow
+      this.sh = { el: rwEl, x0: foot.x, w: foot.w, y: lineY, rw: rw, d0: ph * 0.3 };
+      this.shKey = '';
     }
     return [landX, lineY - ph * 0.3];
   }
@@ -1051,13 +1053,31 @@ class WorkPage extends Paged {
       plane.toggleAttribute('data-landed', landed);
       this.foot.toggleAttribute('data-landed', landed);
     }
-    // 页脚线上那段实线在飞机落地之前就铺好：翻页时降落飞到三成、长页面里离终点 420px 以内就亮
-    const near = flying && (landed || (paged ? this.land > 0.3 : l > this.L - 420));
-    if (near !== !!this.near) {
-      this.near = near;
-      this.foot.toggleAttribute('data-near', near);
-    }
+    this.placeShadow(x, y, flying);
     return again;
+  }
+
+  // 页脚线上的实线是纸飞机的影子：在飞机正下方，飞得高时又短又淡又虚，越往下越长越实，落地时正好是整段实线
+  placeShadow(x, y, on) {
+    const sh = this.sh;
+    if (!sh) return;
+    const H = 300;
+    const t = on ? this.clamp(1 - (sh.y - sh.d0 - y) / H, 0, 1) : 0;
+    const e = t * t * (3 - 2 * t);
+    const s = 0.3 + 0.7 * e,
+      tx = x - sh.x0 - sh.rw * 0.42,
+      o = sh.rw * 0.42;
+    // 只画在页脚线上：超出线两头的部分剪掉（换算到缩放前的坐标）
+    const uL = this.clamp(o + (0 - tx - o) / s, 0, sh.rw),
+      uR = this.clamp(o + (sh.w - tx - o) / s, 0, sh.rw);
+    const key = [tx, s, e, uL, uR].map((v) => v.toFixed(2)).join();
+    if (key === this.shKey) return;
+    this.shKey = key;
+    const st = sh.el.style;
+    st.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0) scaleX(' + s.toFixed(3) + ')';
+    st.opacity = (e * e).toFixed(3);
+    st.filter = e > 0.97 ? '' : 'blur(' + (2.5 * (1 - e)).toFixed(2) + 'px)';
+    st.clipPath = 'inset(-4px ' + (sh.rw - uR).toFixed(1) + 'px -4px ' + uL.toFixed(1) + 'px)';
   }
 }
 

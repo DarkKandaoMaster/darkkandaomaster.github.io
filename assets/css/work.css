@@ -2205,7 +2205,7 @@ a:hover {
 .kd-runway {
   position: absolute;
   top: -1.5px;
-  left: var(--rwl, 60%);
+  left: 0;
   width: var(--rww, 240px);
   height: 2px;
   border-radius: 2px;
@@ -2216,12 +2216,9 @@ a:hover {
     var(--sky) 86%,
     color-mix(in oklab, var(--sky) 0%, transparent)
   );
-  transform: scaleX(0);
-  transform-origin: 100% 50%;
-  transition: transform 0.7s var(--out);
-}
-.kd-foot[data-near] .kd-runway {
-  transform: none;
+  opacity: 0;
+  transform-origin: 42% 50%;
+  pointer-events: none;
 }
 
 /* 左下角的 Q 版大头：尺寸和出场条件；外层的定位和歪头、呼吸、摸头回弹在 base.css */
