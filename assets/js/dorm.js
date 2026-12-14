@@ -82,9 +82,9 @@ class Dorm {
 
     const exhibits = this.root.querySelectorAll('.kd-exhibits dt');
     this.exhibits = {
-      qs: { x: 830, details: exhibits[0], href: 'work.html#quicksay' },
-      lh: { x: 925, details: exhibits[1], href: 'work.html#linehush' },
-      sk: { x: 1020, details: exhibits[2], href: 'work.html#skills' },
+      qs: { x: 830, details: exhibits[0], href: 'projects#quicksay' },
+      lh: { x: 925, details: exhibits[1], href: 'projects#linehush' },
+      sk: { x: 1020, details: exhibits[2], href: 'projects#skills' },
     };
     this.card = this.q('[data-card]');
     this.cardId = '';

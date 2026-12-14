@@ -2,12 +2,12 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const items = [
-  ['显示器', 'work.html#quicksay'],
-  ['日记本', 'work.html#linehush'],
-  ['书架', 'work.html#skills'],
+  ['显示器', 'projects#quicksay'],
+  ['日记本', 'projects#linehush'],
+  ['书架', 'projects#skills'],
   ['不关机的电脑', './#exp'],
   ['亚克力立牌', './'],
-  ['键盘', 'work.html#scripts'],
+  ['键盘', 'projects#scripts'],
   ['墙上的相框'],
   ['窗户', './#contact'],
 ];
@@ -15,7 +15,7 @@ const items = [
 test.use({ reducedMotion: 'reduce' });
 
 async function openRoom(page) {
-  await page.goto('/room.html');
+  await page.goto('/room');
   const root = page.locator('.kd');
   await page.locator('.kd[data-js], .kd.no-webgl').waitFor({ state: 'attached' });
   const interactive = (await root.getAttribute('data-js')) !== null;
@@ -40,7 +40,7 @@ async function expectFallback(page) {
     if (href) await expect(row.getByRole('link')).toHaveAttribute('href', href);
     else await expect(row.getByRole('link')).toHaveCount(0);
   }
-  await expect(fallback.getByRole('link', { name: '推门' })).toHaveAttribute('href', 'dorm.html');
+  await expect(fallback.getByRole('link', { name: '推门' })).toHaveAttribute('href', 'dorm');
 }
 
 test('房间页加载正常，保留一个一级标题', async ({ page }) => {
@@ -101,7 +101,7 @@ test('键盘可打开、切换和收起卡片，已读灯按物件保存', async
   await diary.press('Enter');
   await expect(card).toBeVisible();
   await expect(card.getByRole('heading')).toHaveText('日记本');
-  await expect(card.getByRole('link')).toHaveAttribute('href', 'work.html#linehush');
+  await expect(card.getByRole('link')).toHaveAttribute('href', 'projects#linehush');
   await expect(card.getByRole('button', { name: '收起' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(card).toBeHidden();
@@ -126,7 +126,7 @@ test('键盘可打开、切换和收起卡片，已读灯按物件保存', async
   await expect(window).toBeFocused();
 
   const door = page.getByRole('link', { name: '门', exact: true });
-  await expect(door).toHaveAttribute('href', 'dorm.html');
+  await expect(door).toHaveAttribute('href', 'dorm');
   await door.focus();
   await expect(page.locator('.kd')).toHaveAttribute('data-door', '');
   await diary.focus();
@@ -153,7 +153,7 @@ test.describe('无 JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('房间图、八个物件和推门链接均可读', async ({ page }) => {
-    await page.goto('/room.html');
+    await page.goto('/room');
     await expectFallback(page);
   });
 });

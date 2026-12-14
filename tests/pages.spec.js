@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('the resume is public-safe and its PDF is a real document', async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/resume.html');
+  await page.goto('/resume');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('砍刀');
   await expect(page.locator('main')).toContainText('已隐去真实姓名和电话');
   await expect(page.locator('main')).toContainText('某 AI 数据公司');

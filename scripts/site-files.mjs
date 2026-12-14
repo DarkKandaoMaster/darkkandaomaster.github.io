@@ -1,7 +1,7 @@
 // 发布到网站的文件清单：开发服务器和构建脚本共用，避免两边不一致。
 export const pages = [
   'index.html',
-  'work.html',
+  'projects.html',
   'room.html',
   'dorm.html',
   'resume.html',

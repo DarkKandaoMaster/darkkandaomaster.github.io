@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 // 找出四个新页面里实际用标题宋体（Kandao Song）显示的字，写进 scripts/song-chars.txt，
 // scripts/subset-fonts.py 按它来裁字体。标题宋体只用在标题这类大字上，正文不用，所以只装这些字。
 // 先运行 npm run dev，再运行 npm run font:chars。
-const pages = ['', 'work.html', 'room.html', 'dorm.html'];
+const pages = ['', 'projects.html', 'room.html', 'dorm.html'];
 const sizes = [
   [1440, 900],
   [390, 844],

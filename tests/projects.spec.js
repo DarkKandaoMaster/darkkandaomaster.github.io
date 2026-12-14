@@ -77,7 +77,7 @@ test('作品页正确显示标题和两张主推作品卡，资源加载无报�
     if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
   });
 
-  await page.goto('/work.html');
+  await page.goto('/projects');
   await expect(page).toHaveTitle(/作品/);
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveCount(1);
@@ -104,7 +104,7 @@ test('作品页正确显示标题和两张主推作品卡，资源加载无报�
 
 test.describe('宽屏翻页', () => {
   test('滚轮一格翻一步：向下 8 次到底，纸飞机降落，再向上回到封面', async ({ page }) => {
-    await page.goto('/work.html');
+    await page.goto('/projects');
     await page.mouse.move(720, 500);
     await settled(page, 0);
     for (let n = 1; n <= LAST; n++) await wheelTo(page, n, 0, 120);
@@ -115,7 +115,7 @@ test.describe('宽屏翻页', () => {
   });
 
   test('键盘翻页：PageDown、End、Home，面板上 ← → 左右翻', async ({ page }) => {
-    await page.goto('/work.html');
+    await page.goto('/projects');
     await settled(page, 0);
     await press(page, 1, 'PageDown');
     await press(page, LAST, 'End');
@@ -124,14 +124,14 @@ test.describe('宽屏翻页', () => {
     await press(page, 7, 'ArrowRight');
     await press(page, 0, 'Home');
     // 第 3 步按 ← 不会竖着翻回 LineHush
-    await page.goto('/work.html#skills');
+    await page.goto('/projects#skills');
     await settled(page, 3);
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('.kd')).toHaveAttribute('data-page', '3');
   });
 
   test('面板上横向滚动（触控板左右滑）也能翻', async ({ page }) => {
-    await page.goto('/work.html#skills');
+    await page.goto('/projects#skills');
     await page.mouse.move(720, 500);
     await settled(page, 3);
     await wheelTo(page, 4, 120, 0);
@@ -140,7 +140,7 @@ test.describe('宽屏翻页', () => {
   });
 
   test('点标签条翻到对应的组，高亮跟着当前面板走，其余面板不在屏幕上', async ({ page }) => {
-    await page.goto('/work.html#skills');
+    await page.goto('/projects#skills');
     await settled(page, 3);
     const tabs = page.locator('[data-fbar] [data-f]');
     await expect(page.locator('[data-f="all"]')).toBeHidden();
@@ -174,7 +174,7 @@ test.describe('宽屏翻页', () => {
     ['scripts', 6],
   ]) {
     test(`直接打开 #${id} 落在第 ${step} 步`, async ({ page }) => {
-      await page.goto(`/work.html#${id}`);
+      await page.goto(`/projects#${id}`);
       await settled(page, step);
       await expect(page.locator(`#${id}`)).toBeInViewport();
       if (id === 'scripts') await expect(page.locator('#scripts .kd-tree-r li')).toHaveCount(11);
@@ -184,7 +184,7 @@ test.describe('宽屏翻页', () => {
   test('每一步进场后内容可见、完整在视口里，统计数字数到最终值，页面没有滚动条', async ({
     page,
   }) => {
-    await page.goto('/work.html');
+    await page.goto('/projects');
     const pages = page.locator('.kd [data-page]');
     await expect(pages).toHaveCount(9);
     for (let n = 0; n <= LAST; n++) {
@@ -213,7 +213,7 @@ test.describe('宽屏翻页', () => {
   });
 
   test('Tab 进到看不见的面板时翻过去', async ({ page }) => {
-    await page.goto('/work.html#skills');
+    await page.goto('/projects#skills');
     await settled(page, 3);
     // 第 3 步的最后一张卡片之后，Tab 进到第 4 步（Skill 的四张小卡）
     await page.locator('.kd-pnl').nth(0).locator('.kd-rc').last().focus();
@@ -228,7 +228,7 @@ test.describe('宽屏翻页', () => {
     test.slow();
     for (const n of [5, 6, LAST]) {
       await page.setViewportSize({ width: 1512, height: 860 });
-      await page.goto('/work.html');
+      await page.goto('/projects');
       await settled(page, 0);
       for (let k = 1; k <= n; k++) await press(page, k, 'PageDown');
       await page.setViewportSize({ width: 1000, height: 800 });
@@ -245,7 +245,7 @@ test.describe('宽屏翻页', () => {
       [1280, 640],
     ]) {
       await page.setViewportSize({ width, height });
-      await page.goto('/work.html');
+      await page.goto('/projects');
       await settled(page, 0);
       await press(page, LAST, 'End');
       await expect(page.locator('[data-plane][data-landed]')).toHaveCount(1);
@@ -286,7 +286,7 @@ test.describe('宽屏翻页', () => {
 
   test('窗口够高时左下角大头至少露出 50px 宽', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/work.html');
+    await page.goto('/projects');
     await settled(page, 0);
     await press(page, 1, 'PageDown');
     await expect
@@ -304,7 +304,7 @@ test.describe('窄屏长页面', () => {
   test.use({ viewport: { width: 1024, height: 800 } });
 
   test('筛选项显示对应的仓库卡片', async ({ page }) => {
-    await page.goto('/work.html#skills');
+    await page.goto('/projects#skills');
     await expect(page.locator('.kd')).toHaveAttribute('data-mode', 'free');
     const visibleCards = page.locator('.kd-rc:visible');
     await expect(visibleCards).toHaveCount(16);
@@ -328,7 +328,7 @@ test.describe('窄屏长页面', () => {
   });
 
   test('直接打开脚本锚点时，目录树在吸顶筛选条下方可见', async ({ page }) => {
-    await page.goto('/work.html#scripts');
+    await page.goto('/projects#scripts');
     const tree = page.locator('#scripts .kd-tree-r');
     await expect(tree).toBeInViewport();
     await expect(page.locator('#scripts')).toHaveAttribute('data-in', '1');
@@ -346,7 +346,7 @@ test.describe('窄屏长页面', () => {
 
   test('减少动效时符合 axe 的 WCAG A 和 AA 检查', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/work.html');
+    await page.goto('/projects');
     await expect(page.locator('.kd')).toHaveAttribute('data-mode', 'free');
     await expect(page.locator('.kd')).toHaveAttribute('data-reduced', '1');
     const results = await new AxeBuilder({ page })
@@ -365,7 +365,7 @@ test('禁用 JavaScript 后仍显示两张主推作品卡、所有仓库卡和�
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   try {
     const page = await context.newPage();
-    await page.goto('/work.html');
+    await page.goto('/projects');
     for (const path of ['#quicksay', '#linehush']) {
       const section = page.locator(path);
       await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
@@ -383,7 +383,7 @@ test('禁用 JavaScript 后仍显示两张主推作品卡、所有仓库卡和�
 for (const width of [320, 390, 768, 1024, 1440]) {
   test(`作品页在 ${width}px 宽度下无横向滚动条`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/work.html');
+    await page.goto('/projects');
     await page.evaluate(() => document.fonts.ready);
     const [content, viewport] = await page.evaluate(() => [
       document.documentElement.scrollWidth,
@@ -396,7 +396,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 
 test('翻页时减少动效也符合 axe 的 WCAG A 和 AA 检查', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/work.html');
+  await page.goto('/projects');
   await expect(page.locator('.kd')).toHaveAttribute('data-mode', 'paged');
   await expect(page.locator('.kd')).toHaveAttribute('data-reduced', '1');
   const results = await new AxeBuilder({ page })

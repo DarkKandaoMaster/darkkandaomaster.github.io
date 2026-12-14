@@ -10,11 +10,11 @@ test('主导航依次显示首页、作品、房间，并能在三页间往返',
 
   // CI 的机器慢，换页给足时间
   await nav.getByRole('link', { name: '作品', exact: true }).click();
-  await expect(page).toHaveURL(/\/work\.html$/, { timeout: 20000 });
+  await expect(page).toHaveURL(/\/projects$/, { timeout: 20000 });
   await expect(page.locator('h1')).toHaveText('作品');
 
   await nav.getByRole('link', { name: '房间', exact: true }).click();
-  await expect(page).toHaveURL(/\/room\.html$/, { timeout: 20000 });
+  await expect(page).toHaveURL(/\/room$/, { timeout: 20000 });
   await expect(page.locator('h1')).toHaveText('砍刀的房间');
 
   await expect(nav).toHaveCSS('opacity', '1');
@@ -23,7 +23,7 @@ test('主导航依次显示首页、作品、房间，并能在三页间往返',
 });
 
 test('从房间推门进入小屋，再从小屋返回 3D 房间', async ({ page }) => {
-  await page.goto('/room.html');
+  await page.goto('/room');
   const visibleDoor = page.locator('a.rm-door:visible, a.rm-doorbtn:visible').first();
   // 门是 3D 场景里的热点，只在浏览器有 WebGL 时出现；有没有 WebGL 看运行环境（无 GPU 的机器常常没有），
   // 所以先等「门出现」或「页面判定没有 WebGL」二者之一，只有后者才直接打开门的地址。
@@ -36,11 +36,11 @@ test('从房间推门进入小屋，再从小屋返回 3D 房间', async ({ page
     const href = await page.locator('a.rm-door').getAttribute('href');
     await page.goto(new URL(href, page.url()).href);
   }
-  await expect(page).toHaveURL(/\/dorm\.html$/);
+  await expect(page).toHaveURL(/\/dorm$/);
   await expect(page.locator('h1')).toHaveText('推门之后');
 
   await page.getByRole('link', { name: /回(?:到)? 3D 房间/ }).click();
-  await expect(page).toHaveURL(/\/room\.html$/);
+  await expect(page).toHaveURL(/\/room$/);
 });
 
 // 1440x900 是作品页的翻页模式：锚点所在的那一步（#skills 是第 3 步，#scripts 在第 6 步）
@@ -51,7 +51,7 @@ for (const [id, step] of [
   ['scripts', '6'],
 ]) {
   test(`直接打开作品页锚点 #${id} 时对应段落进入视口`, async ({ page }) => {
-    await page.goto(`/work.html#${id}`);
+    await page.goto(`/projects#${id}`);
     await expect(page.locator('.kd')).toHaveAttribute('data-page', step);
     await expect(page.locator(`#${id}`)).toBeInViewport();
   });

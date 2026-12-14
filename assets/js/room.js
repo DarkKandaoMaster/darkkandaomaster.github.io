@@ -8,19 +8,19 @@ const ITEMS = {
     title: '显示器',
     desc: '屏幕上开着 QuickSay。常用的话和 AI 提示词都存在里面，按 Ctrl+Shift+V 就能呼出来。',
     cta: '去看 QuickSay',
-    href: 'work.html#quicksay',
+    href: 'projects#quicksay',
   },
   diary: {
     title: '日记本',
     desc: '我写日记用的是自己做的 LineHush：只有纯文本和图片，敲几个回车就是几个空行。',
     cta: '去看 LineHush',
-    href: 'work.html#linehush',
+    href: 'projects#linehush',
   },
   shelf: {
     title: '书架',
     desc: '书架上放的是我写的 Agent Skills，也就是给 AI 定的工作方法。',
     cta: '去看 Skills',
-    href: 'work.html#skills',
+    href: 'projects#skills',
   },
   laptop: {
     title: '不关机的电脑',
@@ -38,7 +38,7 @@ const ITEMS = {
     title: '键盘',
     desc: '这把键盘上很多键都被我用 AutoHotkey 改过，比如按住右 Alt 就能语音输入。',
     cta: '去看小脚本',
-    href: 'work.html#scripts',
+    href: 'projects#scripts',
   },
   frames: {
     title: '墙上的相框',

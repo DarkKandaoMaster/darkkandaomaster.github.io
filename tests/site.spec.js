@@ -5,8 +5,8 @@ import { resolve, sep } from 'node:path';
 import { pages } from '../scripts/site-files.mjs';
 
 const publicOrigin = 'https://darkkandaomaster.com';
-const newPages = ['/', '/work.html', '/room.html', '/dorm.html'];
-const legacyPages = ['/blog/', '/resume.html'];
+const newPages = ['/', '/projects', '/room', '/dorm'];
+const legacyPages = ['/blog/', '/resume'];
 const publicPages = [...newPages, ...legacyPages];
 
 test('公开页面没有求职字样，简历保留求职意向', async ({ page }) => {
@@ -14,7 +14,7 @@ test('公开页面没有求职字样，简历保留求职意向', async ({ page 
     await page.goto(path);
     await expect(page.locator('body'), path).not.toContainText(/求职|正在找|找工作|找实习/);
   }
-  await page.goto('/resume.html');
+  await page.goto('/resume');
   await expect(page.locator('main')).toContainText('求职意向');
 });
 

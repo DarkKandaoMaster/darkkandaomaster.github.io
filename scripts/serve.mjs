@@ -32,6 +32,8 @@ createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     let relative = pathname.slice(1);
     if (relative === '' || relative.endsWith('/')) relative += 'index.html';
+    // 和 GitHub Pages 一样，/projects 这类不带扩展名的地址对应 projects.html
+    else if (!extname(relative) && publicFiles.has(relative + '.html')) relative += '.html';
     const file = resolve(root, relative);
     const inDir =
       dirs.some((dir) => relative.startsWith(`${dir}/`)) &&

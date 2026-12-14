@@ -11,7 +11,7 @@
 
 ## 内容
 
-- 项目信息来自本地各项目仓库（`~/Release`）和对应的 GitHub 仓库 README。QuickSay 的 Star 数（82）、累计下载（1262，各版本 Release 下载数之和）和最新版本（v2.2.0）取自 2026-12-07 的 GitHub 数据，写在 `work.html` 里，需要时手动更新；其它仓库卡片上的 Star 数同一天取。
+- 项目信息来自本地各项目仓库（`~/Release`）和对应的 GitHub 仓库 README。QuickSay 的 Star 数（82）、累计下载（1262，各版本 Release 下载数之和）和最新版本（v2.2.0）取自 2026-12-07 的 GitHub 数据，写在 `projects.html` 里，需要时手动更新；其它仓库卡片上的 Star 数同一天取。
 - 「最开始只是为了方便发颜文字」「可能是 Agent 时代最好用的 prompt 输入工具」来自用户自己的笔记。
 - 简历正文来自用户提供的本地简历，已去掉真实姓名和电话；anime-face-clipper 已更名为 castcount。
 

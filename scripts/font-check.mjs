@@ -7,7 +7,15 @@ import { resolve } from 'node:path';
 // 需要 Python 和 fonttools（读字体的字符表）。先运行 npm run dev，再运行 npm run font:check。
 const root = resolve(import.meta.dirname, '..');
 const site = (process.env.SITE_URL || 'http://127.0.0.1:4173').replace(/\/$/, '');
-const pages = ['', 'work.html', 'room.html', 'dorm.html', 'resume.html', 'blog/', 'missing-page'];
+const pages = [
+  '',
+  'projects.html',
+  'room.html',
+  'dorm.html',
+  'resume.html',
+  'blog/',
+  'missing-page',
+];
 
 const cmap = (file) =>
   new Set(
