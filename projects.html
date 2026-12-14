@@ -39,6 +39,17 @@
   </head>
   <body>
     <div class="kd" data-mode="free">
+      <script>
+        // 画第一帧之前就标上「有脚本」，进场的元素从一开始就是藏住的；模块脚本到了会改成 1。
+        // 等它到了才藏的话，刷新时浏览器有时先画一帧，卡片、壁纸就会不等进场直接露出来。
+        // 6 秒还没到（脚本没取到、跑不起来）就撤掉，内容照常显示
+        (function (el) {
+          el.setAttribute('data-js', '0');
+          setTimeout(function () {
+            if (el.getAttribute('data-js') === '0') el.removeAttribute('data-js');
+          }, 6000);
+        })(document.currentScript.parentNode);
+      </script>
       <div class="kd-navwrap" data-navwrap="">
         <nav class="kd-nav" aria-label="主导航">
           <span class="kd-nav-bubble" data-nav-bubble="" aria-hidden="true"></span>

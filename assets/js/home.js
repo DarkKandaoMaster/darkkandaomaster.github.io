@@ -42,8 +42,13 @@ class Home extends Paged {
 
     const hero = this.q('[data-hero]');
     const img = this.q('[data-hero-img]');
-    const showHero = () => hero.setAttribute('data-loaded', '1');
-    if (this.reduced || (img.complete && img.naturalWidth)) requestAnimationFrame(showHero);
+    // 壁纸、文字的进场是从藏住的样子过渡过来的：先让藏住的样子画出一帧再放，
+    // 不然图在缓存里时两步落在同一帧，壁纸就直接出现、没有淡入
+    const showHero = () =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => hero.setAttribute('data-loaded', '1')),
+      );
+    if (this.reduced || (img.complete && img.naturalWidth)) showHero();
     else {
       img.addEventListener('load', showHero, { once: true });
       img.addEventListener('error', showHero, { once: true });
