@@ -15,8 +15,11 @@ class Home extends Paged {
 
     this.quotes = [
       'DarkKandaoMaster是最强的！！',
-      '我将踏上一段愉快的旅程，与你一同的旅程，无论何时，都与你一起',
-      '世界是一个巨大的宝石箱，装满了熠熠生辉的宝石',
+      '我将踏上一段愉快的旅程',
+      '世界是一个巨大的宝石箱',
+      '我有想守护并需要我守护的东西',
+      '我会为世界上所有的美好而战',
+      '生命因何而沉睡？是为了更好地从梦中醒来',
     ];
     this.quoteIndex = 0;
     this.quoteText = this.q('[data-quote-text]');
@@ -128,7 +131,15 @@ class Home extends Paged {
   }
 
   changeQuote() {
-    this.quoteIndex = (this.quoteIndex + 1) % this.quotes.length;
+    // 洗牌式随机：其余几句打乱后轮流出，一轮放完再重新洗；当前这句不进新一轮，所以不会连着重复
+    if (!this.quoteBag?.length) {
+      this.quoteBag = this.quotes.map((_, i) => i).filter((i) => i !== this.quoteIndex);
+      for (let i = this.quoteBag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [this.quoteBag[i], this.quoteBag[j]] = [this.quoteBag[j], this.quoteBag[i]];
+      }
+    }
+    this.quoteIndex = this.quoteBag.pop();
     const target = this.quotes[this.quoteIndex];
     const quote = this.quoteText.parentElement;
     quote.dataset.flip = quote.dataset.flip === 'a' ? 'b' : 'a';
@@ -138,21 +149,45 @@ class Home extends Paged {
       this.quoteText.textContent = target;
       return;
     }
-    const glyphs = '＃＊＋＝％＆§†‡∞ΩΣ×÷';
-    const n = Math.max(this.quoteText.textContent.length, target.length);
+    // 乱码字按原字宽窄挑：汉字配全角符号，英文配半角符号，盖上去不会压到旁边的字
+    const wide = '＃＊＋＝％＆';
+    const narrow = '*+=~';
     const steps = 15;
     let t = 0;
+    // 过渡中始终按整句排版：没露出的字照样占位（透明），乱码字盖在它们上面，
+    // 这样换行和宽度从第一帧起就是最终的样子，字出全时不会再重排、跳动
+    const span = (cls, text) => {
+      const el = document.createElement('span');
+      el.className = cls;
+      el.textContent = text;
+      return el;
+    };
+    const frame = () => {
+      const k = Math.floor((target.length * t) / steps);
+      const parts = [target.slice(0, k)];
+      for (let i = k; i < Math.min(k + 5, target.length); i++) {
+        // 全角标点不换乱码，先藏着、轮到再出：包进定位的 span 会让「！！」这类连着的标点不再挤紧，宽度一变就跳
+        if (/[\u3000-\u303f\uff00-\uffef]/.test(target[i])) {
+          parts.push(span('kd-qh', target[i]));
+          continue;
+        }
+        const el = span('kd-qs', target[i]);
+        const set = target.charCodeAt(i) < 0x2e80 ? narrow : wide;
+        el.dataset.g = set[Math.floor(Math.random() * set.length)];
+        parts.push(el);
+      }
+      if (k + 5 < target.length) parts.push(span('kd-qh', target.slice(k + 5)));
+      this.quoteText.replaceChildren(...parts);
+    };
+    frame();
     this.scramble = setInterval(() => {
       t += 1;
-      const k = Math.floor((target.length * t) / steps);
-      let s = target.slice(0, k);
-      for (let i = k; i < Math.min(n, k + 5, target.length + 1); i++)
-        s += glyphs[Math.floor(Math.random() * glyphs.length)];
       if (t >= steps) {
         clearInterval(this.scramble);
-        s = target;
+        this.quoteText.textContent = target;
+        return;
       }
-      this.quoteText.textContent = s;
+      frame();
     }, 44);
   }
 
@@ -365,6 +400,7 @@ class Home extends Paged {
     // 播了开场，右边那句话一律从「DarkKandaoMaster是最强的！！」开始，6 秒后再照常轮换
     const q0 = this.quotes[0];
     this.quoteIndex = 0;
+    this.quoteBag = [];
     clearInterval(this.scramble);
     this.quoteText.textContent = q0;
     this.quoteText.parentElement.dataset.len = this.lenTier(q0);
@@ -377,6 +413,23 @@ class Home extends Paged {
     if (r.later) it.hold = [];
     it.timer = setTimeout(() => this.endIntro(), Math.max(pop, r.end || 0) + 50);
     this.intro = it;
+  }
+
+  // 翻进「你好」页时，等页面完全停稳再开场：翻页途中本页的进场先扣住（页面空着滑进来）
+  waitArrive() {
+    if (this.reduced || this.intro || this.seen[1]) return;
+    this.intro = { layers: [], hold: [], arrive: true };
+  }
+
+  // 停稳了：按「页面已经在眼前」开场，把途中扣住的进场交给开场去放
+  arriveIntro() {
+    const wait = this.intro;
+    if (!wait || !wait.arrive) return;
+    this.intro = null;
+    this.startIntro(false);
+    const it = this.intro;
+    if (it && it.hold) it.hold.push(...wait.hold);
+    else wait.hold.forEach((f) => f());
   }
 
   // 放出开场期间扣住的进场
@@ -397,6 +450,8 @@ class Home extends Paged {
     const it = this.intro;
     if (!it) return;
     this.intro = null;
+    // 还没停稳就翻走了：开场没开始，扣住的进场也不放，下次翻回来照常开场
+    if (it.arrive) return;
     clearTimeout(it.timer);
     if (gone && it.cancel) it.cancel();
     it.layers.forEach((el) => el.remove());
@@ -696,12 +751,14 @@ class Home extends Paged {
     const hEnd = n > 2 ? 1 : n < 2 ? 0 : from > 2 || this.p > 2 ? 1 : 0;
     this.hTarget = hEnd * this.travel;
     if (n !== 1) this.endIntro(true);
-    else this.startIntro(!instant);
+    else if (instant) this.startIntro(false);
+    else this.waitArrive();
     if (this.reduced || instant) this.hx = this.hTarget;
     return n + (n >= 2 ? hEnd : 0);
   }
 
   arrive(n) {
+    if (n === 1) this.arriveIntro();
     if (n === 6) {
       const plane = this.plane;
       if (plane) plane.setAttribute('data-landed', '1');

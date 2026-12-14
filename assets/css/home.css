@@ -687,6 +687,26 @@ a:hover {
   font-size: clamp(20px, min(calc(var(--u) * 4.2), 2.6vw, 7.4cqi), 36px);
   word-break: keep-all;
 }
+/* 换句时的乱码：原字透明占位，乱码字盖在上面；还没轮到的字整段隐藏 */
+.kd-qs {
+  position: relative;
+  color: transparent;
+}
+.kd-qs::after {
+  content: attr(data-g);
+  position: absolute;
+  inset: 0;
+  /* 绝对定位后成了块，会继承 .kd-quote 悬挂引号用的 -1em 缩进，整体左移一个字压到前一个字上 */
+  text-indent: 0;
+  text-align: center;
+  white-space: nowrap;
+  /* 乱码只画在自己那个字的位置里，英文字母窄也不会压到旁边已出来的字 */
+  overflow-x: clip;
+  color: #10213a;
+}
+.kd-qh {
+  visibility: hidden;
+}
 .kd-br {
   position: relative;
   display: inline-block;
