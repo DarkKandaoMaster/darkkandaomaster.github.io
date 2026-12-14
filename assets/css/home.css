@@ -978,18 +978,21 @@ a:hover {
 .kd-col2 .kd-tl {
   line-height: var(--alh);
 }
-/* 内容放不下时在卡片里面滚：标题不动，下面的经历和热力图滚，滚动条贴着卡片右边框内侧 */
+/* 内容放不下时在卡片里面滚：标题不动，下面的经历和热力图滚，滚动条紧贴卡片右边框 */
 .kd-col2 .kd-aicard {
   flex: 0 1 auto;
   min-height: 0;
-  padding-right: 10px;
+  padding-right: 0;
+}
+.kd-aicard > .kd-card-hd {
+  padding-right: 28px;
 }
 .kd-aiscroll {
   flex: 0 1 auto;
   min-height: 0;
-  padding-right: 18px;
+  padding-right: 28px;
 }
-.kd-aiscroll.kd-vs[data-ov] {
+.kd-aiscroll.kd-vs[data-ov]:not([data-end]) {
   --fb: 26px;
 }
 /* 热力图接在 AI 使用经历下面，同一张卡片里 */

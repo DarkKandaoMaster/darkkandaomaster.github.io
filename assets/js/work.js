@@ -933,18 +933,27 @@ class WorkPage extends Paged {
       // 最后一步：先沿跑道线飞到头，停稳后接着飞到页脚线上降落；往回翻时边退边回到跑道线
       const now = performance.now(),
         want = this.page === LAST && !this.anim ? 1 : 0;
-      if (this.reduced) this.land = want;
-      else if (this.land !== want) {
+      // 降落按距离走：起步加速，快到线上时减速停住
+      const D = Math.max(1, this.L - this.cum[LAST]);
+      let s = this.clamp(this.landS || 0, 0, D);
+      if (this.reduced) s = want ? D : 0;
+      else if (want ? s < D : s > 0) {
         const dt = Math.min(64, now - (this.landAt || now));
-        this.land = this.clamp(this.land + (want ? dt / 1800 : -dt / 600), 0, 1);
+        if (want) {
+          const v = 720 * Math.min(0.25 + s / 180, Math.max(0.05, Math.sqrt((D - s) / 300)));
+          s = D - s < 1 ? D : Math.min(D, s + (v * dt) / 1000);
+        } else s = Math.max(0, s - (D * dt) / 600);
         this.landAt = now;
         again = true;
       } else this.landAt = 0;
-      landE = this.land * this.land * (3 - 2 * this.land);
-      l = this.lenAt(u) + landE * (this.L - this.cum[LAST]);
+      this.landS = s;
+      this.land = s / D;
+      landE = this.land;
+      l = this.lenAt(u) + s;
       moving = true;
     } else {
       this.land = 0;
+      this.landS = 0;
       const s = Math.max(0, -this.root.getBoundingClientRect().top);
       moving = !this.reduced;
       l = moving ? this.lenAtY(this.targetY(s)) : 0;
@@ -954,9 +963,7 @@ class WorkPage extends Paged {
       b = this.calc.getPointAtLength(Math.min(this.L, l + 6));
     let ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
     // 快落地时把上下浮动收到 0、机头转平：到线上时已经是停稳的姿态，不会落地后再晃一下
-    const calm = paged
-      ? 1 - this.clamp((this.land - 0.55) / 0.45, 0, 1)
-      : this.clamp((this.L - l) / 260, 0, 1);
+    const calm = this.clamp((this.L - l) / 260, 0, 1);
     const amp = (calm * calm * (3 - 2 * calm)).toFixed(3);
     if (amp !== this.amp) {
       this.amp = amp;
@@ -1001,7 +1008,7 @@ class WorkPage extends Paged {
       this.first = 1;
       this.flip = this.flipT;
     }
-    this.flip += (this.flipT - this.flip) * 0.16;
+    this.flip += (this.flipT - this.flip) * (this.land > 0 && this.land < 1 ? 0.08 : 0.16);
     // 角度按「现在画面上朝哪边」算：翻面时机身压扁到最薄的那一帧才换成另一面的等价角度，
     // 机头方向一直连续，不会先甩一大圈再翻过来（比如从竖直往下转成往左降落的拐弯）
     const fs = this.flip < 0 ? -1 : 1;

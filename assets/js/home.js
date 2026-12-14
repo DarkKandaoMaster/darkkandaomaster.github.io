@@ -233,12 +233,12 @@ class Home extends Paged {
   // 用的是 assets/js/intro/index.js（它再调 cutin.js 和 loop.js）。
   loadIntro() {
     if (this.reduced) return null;
-    return import('./intro/index.js').then(
+    return (this.introP = import('./intro/index.js').then(
       (m) => {
         this.introFn = m.default;
       },
       () => {},
-    );
+    ));
   }
 
   // flip：开场是和 900ms 翻页一起开始（true），还是页面已经在眼前（false：直接打开 #hello、窄屏滚到）。
@@ -247,7 +247,26 @@ class Home extends Paged {
   startIntro(flip) {
     const pg = this.pages[1],
       ava = this.q('[data-ava]');
-    if (!this.introFn || this.reduced || this.intro || !pg || this.seen[1] || !ava) return;
+    if (this.reduced || this.intro || !pg || this.seen[1] || !ava) return;
+    if (!this.introFn) {
+      // 开场模块还没到（它要等特写图解码）就翻到了这页：本页的进场先扣住，模块一到再开场；
+      // 1.5 秒还没到就不等了。以前这里直接跳过开场，卡片、文字就先出来了
+      if (!this.introP) return;
+      const wait = { layers: [], hold: [] };
+      const go = () => {
+        if (this.intro !== wait) return;
+        this.intro = null;
+        clearTimeout(wait.timer);
+        if (this.introFn) this.startIntro(!!this.anim);
+        const it = this.intro;
+        if (it && it.hold) it.hold.push(...wait.hold);
+        else wait.hold.forEach((f) => f());
+      };
+      wait.timer = setTimeout(go, 1500);
+      this.introP.then(go);
+      this.intro = wait;
+      return;
+    }
     // 两层：layer 盖在内容上面，back 垫在内容和纸飞机下面
     const mk = (cls) => {
       const el = document.createElement('div');
