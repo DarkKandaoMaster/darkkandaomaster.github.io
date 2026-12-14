@@ -156,6 +156,38 @@ test('「你好」页开场：特写图加载失败时照样播完，头像正�
   expect(errors).toEqual([]);
 });
 
+test('宽屏不翻页，后面各页的图片也会提前取好', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.locator('.kd')).toHaveAttribute('data-mode', 'paged');
+  const photos = page.locator('#gallery img');
+  await expect(photos.first()).toBeAttached();
+  await expect
+    .poll(
+      () => photos.evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)),
+      { timeout: 8000 },
+    )
+    .toBe(true);
+  expect(await stageOffset(page)).toBe(0);
+});
+
+test('经历页进场结束后，热力图格子完全显示、没有缩放', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#exp');
+  await expect.poll(() => stageOffset(page)).toBe(-1800);
+  const cells = page.locator('.kd-heat .kd-cell');
+  for (const cell of [cells.first(), cells.last()]) {
+    await expect
+      .poll(() =>
+        cell.evaluate((el) => {
+          const cs = getComputedStyle(el);
+          return cs.opacity + ' ' + new DOMMatrix(cs.transform).isIdentity;
+        }),
+      )
+      .toBe('1 true');
+  }
+});
+
 test('复制邮箱和群号', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/#contact');

@@ -347,7 +347,7 @@ export default function play(ctx) {
     const phi = Math.atan2(Math.sin(NOSE * RAD), fx * Math.cos(NOSE * RAD)) / RAD;
     const ang = p.h + st.off0 * (1 - smooth(dt / 160));
     const sc = st.sc0 + (0.52 - st.sc0) * smooth(dt / (Tt - st.t0 + 160));
-    const w = plane.offsetWidth,
+    const w = home.pw || plane.offsetWidth,
       hh = (w * 272) / 418;
     plane.style.transform =
       'translate3d(' +

@@ -31,6 +31,13 @@ class Home extends Paged {
     this.draft = this.q('[data-ask] textarea');
     this.tossButton = this.q('[data-tossbtn]');
     this.count = this.q('.kd-count');
+    // 每帧要用的元素先取好；--hp 只写到读它的这几个元素上（纸飞机图片的阴影靠继承）
+    this.plane = this.q('[data-plane]');
+    this.track = this.q('[data-track]');
+    this.bar = this.q('[data-runway-bar]');
+    this.hpEls = ['.kd-hero-bg', '.kd-hero-copy', '.kd-cue', '[data-plane]']
+      .map((sel) => this.q(sel))
+      .filter(Boolean);
 
     if (this.reduced) {
       this.qa('.kd-mq').forEach((row) => {
@@ -46,7 +53,10 @@ class Home extends Paged {
     // 不然图在缓存里时两步落在同一帧，壁纸就直接出现、没有淡入
     const showHero = () =>
       requestAnimationFrame(() =>
-        requestAnimationFrame(() => hero.setAttribute('data-loaded', '1')),
+        requestAnimationFrame(() => {
+          hero.setAttribute('data-loaded', '1');
+          setTimeout(() => this.warmImages(), 300);
+        }),
       );
     if (this.reduced || (img.complete && img.naturalWidth)) showHero();
     else {
@@ -231,6 +241,44 @@ class Home extends Paged {
     let w = 0;
     for (let i = 0; i < s.length; i++) w += s.charCodeAt(i) < 256 ? 0.55 : 1;
     return w > 19 ? 'l' : 's';
+  }
+
+  // 首页跟着鼠标动的还有首屏大字
+  pointerEls() {
+    return [this.q('.kd-hero-copy'), this.q('.kd-pat')].filter(Boolean);
+  }
+
+  // 开场还在播也算忙，先不重排
+  busy() {
+    return super.busy() || !!this.intro;
+  }
+
+  // 翻页模式下，后面各页的图片不等翻到跟前才取：壁纸出来以后按页的顺序提前取好，
+  // 翻页途中就不会有图片才到（线上隔着代理时尤其明显）。窄屏的长页面还是滚到才取。
+  // 只取、不调 decode()：先解码过的图之后缩小显示时走的是另一条缩放路径，边缘的像素会和原来不一样
+  async warmImages() {
+    if (this.warmed || this.mode !== 'paged') return;
+    if (navigator.connection && navigator.connection.saveData) return;
+    this.warmed = true;
+    for (const pg of this.pages.slice(1)) {
+      // 正在翻页、正在放开场就等一等，别和动画抢
+      while (this.busy()) await new Promise((r) => setTimeout(r, 150));
+      const imgs = this.qa('img[loading="lazy"]', pg);
+      imgs.forEach((img) => {
+        img.loading = 'eager';
+      });
+      // 这一页的都到了（或者失败了）再取下一页
+      await Promise.all(
+        imgs.map(
+          (img) =>
+            img.complete ||
+            new Promise((r) => {
+              img.addEventListener('load', r, { once: true });
+              img.addEventListener('error', r, { once: true });
+            }),
+        ),
+      );
+    }
   }
 
   /* ---------- 开场 ---------- */
@@ -419,7 +467,7 @@ class Home extends Paged {
     this.showNav(mode === 'paged' ? this.p > 0.5 : -root.getBoundingClientRect().top > ph * 0.5);
 
     // 横向轨道
-    const track = this.q('[data-track]');
+    const track = this.track;
     const cards = track ? this.qa('.kd-card', track) : [];
     if (cards.length && mode !== 'free') {
       const last = cards[cards.length - 1];
@@ -470,7 +518,7 @@ class Home extends Paged {
       const el = this.q(sel);
       return el ? this.box(el) : { x: 0, y: 0, w: 0, h: 0 };
     };
-    const plane = this.q('[data-plane]');
+    const plane = this.plane;
     const pw = plane ? plane.offsetWidth : 150;
     this.pw = pw;
     const smallH = (pw * 0.52 * 272) / 418;
@@ -586,8 +634,6 @@ class Home extends Paged {
           f(P[i + 1][1]),
       );
     }
-    const calc = this.q('[data-calc]');
-    if (!calc) return;
     // 每个停靠点之间的一段单独量长度
     const kIdx = [];
     clean.forEach((o, i) => {
@@ -599,14 +645,20 @@ class Home extends Paged {
       for (let i = kIdx[s]; i < kIdx[s + 1]; i++) d += pieces[i];
       segD.push(d);
     }
+    // 整条航线写成一个子路径（多个 M 会让虚线和已飞线在每段重新开始）
+    const full = 'M' + f(P[0][0]) + ' ' + f(P[0][1]) + pieces.join('');
+    const calc = this.q('[data-calc]');
+    if (!calc) return;
+    // 版面没变（比如只是某张图片加载完又排了一次）：航线和上次一样，不用重新量、重新画
+    const sig = full + '|' + ph;
+    if (this.pathReady && sig === this.routeSig) return;
+    this.routeSig = sig;
     this.segL = segD.map((d) => {
       calc.setAttribute('d', d);
       return calc.getTotalLength();
     });
     this.cum = [0];
     for (let s = 0; s < this.segL.length; s++) this.cum.push(this.cum[s] + this.segL[s]);
-    // 整条航线写成一个子路径（多个 M 会让虚线和已飞线在每段重新开始）
-    const full = 'M' + f(P[0][0]) + ' ' + f(P[0][1]) + pieces.join('');
     calc.setAttribute('d', full);
     this.L = calc.getTotalLength();
     this.calc = calc;
@@ -616,8 +668,9 @@ class Home extends Paged {
       p.setAttribute('d', full);
       p.style.strokeDasharray = this.L.toFixed(1) + ' ' + (this.L + 20).toFixed(1);
     });
-    const g = this.q('[data-trail-g]');
-    if (g) g.setAttribute('transform', 'translate(0,' + -ph + ')');
+    this.qa('[data-trail-g]').forEach((g) =>
+      g.setAttribute('transform', 'translate(0,' + -ph + ')'),
+    );
     this.pathReady = true;
     this.lastL = -1;
   }
@@ -635,7 +688,7 @@ class Home extends Paged {
 
   // 翻到第 2 页（经历）停在横移的哪一头；纸飞机起飞；第 1 页（你好）的开场
   turnTo(n, from, instant) {
-    const plane = this.q('[data-plane]');
+    const plane = this.plane;
     if (plane) plane.removeAttribute('data-landed');
     // 结尾那条虚线：往最后一页飞时就开始铺实线，飞机落地前铺好
     const land = this.q('[data-land]');
@@ -650,7 +703,7 @@ class Home extends Paged {
 
   arrive(n) {
     if (n === 6) {
-      const plane = this.q('[data-plane]');
+      const plane = this.plane;
       if (plane) plane.setAttribute('data-landed', '1');
     }
   }
@@ -694,7 +747,7 @@ class Home extends Paged {
 
   // Tab 到轨道里看不全的卡片：把它挪到中间
   focused(el, i) {
-    const tr = this.q('[data-track]');
+    const tr = this.track;
     if (i === 2 && tr && tr.contains(el) && this.travel > 0) {
       const r = el.getBoundingClientRect();
       if (r.right > this.W - this.cl || r.left < this.cl) {
@@ -844,19 +897,26 @@ class Home extends Paged {
   }
 
   /* ---------- 每帧 ---------- */
+  // 首屏滚走了几成（--hp）：只写到读它的几个元素上，值没变就不写
+  setHp(v) {
+    if (v === this.hpV) return;
+    this.hpV = v;
+    this.hpEls.forEach((el) => el.style.setProperty('--hp', v));
+  }
+
   onFrame() {
     const root = this.root;
     let again = false;
-    const track = this.q('[data-track]'),
-      bar = this.q('[data-runway-bar]');
+    const track = this.track,
+      bar = this.bar;
     if (this.mode === 'paged') {
       if (!this.reduced && Math.abs(this.hTarget - this.hx) > 0.3) {
-        this.hx += (this.hTarget - this.hx) * 0.16;
+        this.hx += (this.hTarget - this.hx) * this.blend(0.16);
         again = true;
       } else this.hx = this.hTarget;
       this.h = this.travel > 0 ? this.hx / this.travel : this.page > 2 ? 1 : 0;
       if (!this.anim) this.u = this.p + (this.p >= 2 ? this.h : 0);
-      root.style.setProperty('--hp', this.reduced ? '0' : this.clamp(this.p, 0, 1).toFixed(4));
+      this.setHp(this.reduced ? '0' : this.clamp(this.p, 0, 1).toFixed(4));
       const navOn = this.p > 0.5;
       if (navOn !== root.hasAttribute('data-nav')) this.showNav(navOn);
       if (track) track.style.transform = 'translate3d(' + (-this.hx).toFixed(2) + 'px,0,0)';
@@ -864,7 +924,7 @@ class Home extends Paged {
     } else if (this.mode === 'free') {
       const r = root.getBoundingClientRect();
       const s = Math.max(0, -r.top);
-      root.style.setProperty('--hp', this.reduced ? '0' : this.clamp(s / this.ph, 0, 1).toFixed(4));
+      this.setHp(this.reduced ? '0' : this.clamp(s / this.ph, 0, 1).toFixed(4));
       const navOn = s > this.ph * 0.5;
       if (navOn !== root.hasAttribute('data-nav')) this.showNav(navOn);
       const wrap = this.q('[data-trackwrap]');
@@ -879,7 +939,7 @@ class Home extends Paged {
   }
 
   placePlane() {
-    const plane = this.q('[data-plane]');
+    const plane = this.plane;
     if (!plane || !this.calc) return false;
     const u = this.reduced ? this.page + (this.page >= 2 ? this.h : 0) : this.u;
     const l = this.lenAt(u);
@@ -903,13 +963,13 @@ class Home extends Paged {
       this.rot = rotT;
       this.flip = this.flipT;
     }
-    this.rot += (rotT - this.rot) * 0.14;
-    this.flip += (this.flipT - this.flip) * 0.16;
+    this.rot += (rotT - this.rot) * this.blend(0.14);
+    this.flip += (this.flipT - this.flip) * this.blend(0.16);
     const moving = Math.abs(rotT - this.rot) > 0.2 || Math.abs(this.flipT - this.flip) > 0.01;
     const k = this.clamp(u, 0, 1),
       sm = k * k * (3 - 2 * k);
     const sc = u >= 2 && u <= 3 ? 0.5 : 1 - 0.48 * sm;
-    const w = plane.offsetWidth,
+    const w = this.pw,
       hh = (w * 272) / 418;
     const fx = Math.abs(this.flip) < 0.08 ? (this.flip < 0 ? -0.08 : 0.08) : this.flip;
     plane.style.transform =

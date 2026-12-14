@@ -333,6 +333,14 @@ a:hover {
   pointer-events: none;
   overflow: hidden;
 }
+/* 已飞实线翻页时每帧都在变。它和航线虚线画在同一层的话，那一层整屏每帧都要重新光栅化
+   （240Hz 的屏上翻页掉帧主要是这个），所以单独成层，每帧只重画这一条线 */
+.kd-trail-live {
+  will-change: transform;
+}
+.kd[data-reduced] .kd-trail-live {
+  display: none;
+}
 .kd-plane {
   position: absolute;
   left: 0;
@@ -1014,6 +1022,11 @@ a:hover {
 .kd-cell:hover {
   outline: 2px solid var(--ink);
   outline-offset: 1px;
+}
+/* 格子进场时不各自升成合成层：371 个格子一起过渡，会一下子多出几百层，合成器跟不上就掉帧。
+   will-change: contents 让这块里面的过渡留在主线程上画 */
+.kd-heat {
+  will-change: contents;
 }
 .kd[data-js] .kd-heat .kd-cell {
   opacity: 0;

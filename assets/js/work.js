@@ -1010,7 +1010,8 @@ class WorkPage extends Paged {
       this.first = 1;
       this.flip = this.flipT;
     }
-    this.flip += (this.flipT - this.flip) * (this.land > 0 && this.land < 1 ? 0.08 : 0.16);
+    this.flip +=
+      (this.flipT - this.flip) * this.blend(this.land > 0 && this.land < 1 ? 0.08 : 0.16);
     // 角度按「现在画面上朝哪边」算：翻面时机身压扁到最薄的那一帧才换成另一面的等价角度，
     // 机头方向一直连续，不会先甩一大圈再翻过来（比如从竖直往下转成往左降落的拐弯）
     const fs = this.flip < 0 ? -1 : 1;
@@ -1020,7 +1021,7 @@ class WorkPage extends Paged {
     rotT = fs > 0 ? this.clamp(rotT, -78, 38) : this.clamp(rotT, -38, 78);
     if (this.fs === undefined) this.rot = rotT;
     this.fs = fs;
-    this.rot += (rotT - this.rot) * 0.14;
+    this.rot += (rotT - this.rot) * this.blend(0.14);
     if (Math.abs(rotT - this.rot) > 0.2 || Math.abs(this.flipT - this.flip) > 0.01) again = true;
     const w = plane.offsetWidth,
       h = (w * 272) / 418;

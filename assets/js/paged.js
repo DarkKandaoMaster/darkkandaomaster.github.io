@@ -23,7 +23,10 @@ export class Paged {
     this.my = 0;
     this.tmx = 0;
     this.tmy = 0;
-    this.tick = () => this.frame();
+    // 上一帧的时间戳；这一帧相当于几个 120Hz 的帧（缓动按时间换算用）
+    this.ft = 0;
+    this.fk = 1;
+    this.tick = (ts) => this.frame(ts);
     // 进场的元素：到达那一页（free 模式下滚进视口）时加 data-in
     this.rv = '[data-rv], .kd-rise';
 
@@ -43,6 +46,10 @@ export class Paged {
   }
   ease(t) {
     return 1 - Math.pow(1 - Math.pow(t, 1.18), 3.6);
+  }
+  // a：120Hz 下每帧走剩余距离的几成；返回这一帧实际该走的几成
+  blend(a) {
+    return 1 - Math.pow(1 - a, this.fk);
   }
 
   /* ---------- 钩子（子类覆写） ---------- */
@@ -109,6 +116,14 @@ export class Paged {
   pageAt() {
     return [...this.pages].reverse().find((page) => page.getBoundingClientRect().top <= 1);
   }
+  // 哪些元素要跟着鼠标（读 --mx、--my）：只写到它们身上，不写根元素——写根元素整棵树每帧都要重算样式
+  pointerEls() {
+    return this.qa('.kd-pat');
+  }
+  // 正在放动画、这时候重排会卡一下（图片陆续到达会触发重排）；子类可以加上自己的动画
+  busy() {
+    return this.mode === 'paged' && !!this.anim;
+  }
 
   /* ---------- 进场 ---------- */
   // quick：快速连翻时一闪而过的页，加 data-quick，CSS 里可以让它直接出现
@@ -152,6 +167,8 @@ export class Paged {
   scheduleLayout() {
     clearTimeout(this.layoutTimer);
     this.layoutTimer = setTimeout(() => {
+      // 动画途中先不排，过 90ms 再看
+      if (this.busy()) return this.scheduleLayout();
       this.layout();
       this.kick();
     }, 90);
@@ -443,19 +460,35 @@ export class Paged {
     if (!this.raf) this.raf = requestAnimationFrame(this.tick);
   }
 
-  frame() {
+  frame(ts) {
     this.raf = 0;
     const root = this.root;
     if (!root) return;
     const now = performance.now();
+    // 「每帧走剩余距离的几成」这类缓动按时间换算：以 120Hz 的一帧为准，60Hz、240Hz 的屏上快慢一样
+    const ft = ts === undefined ? now : ts;
+    const gap = ft - this.ft;
+    // 停过再启动（隔了 100ms 以上）按一帧算；中途卡了一下最多按 34ms 算，免得一步跳到头
+    this.fk = this.ft && gap > 0 && gap < 100 ? Math.min(gap, 34) / (1000 / 120) : 1;
+    this.ft = ft;
     let again = false;
 
-    this.mx += (this.tmx - this.mx) * 0.08;
-    this.my += (this.tmy - this.my) * 0.08;
+    const km = this.blend(0.08);
+    this.mx += (this.tmx - this.mx) * km;
+    this.my += (this.tmy - this.my) * km;
     if (Math.abs(this.tmx - this.mx) + Math.abs(this.tmy - this.my) > 0.002) again = true;
     if (!this.reduced) {
-      root.style.setProperty('--mx', this.mx.toFixed(4));
-      root.style.setProperty('--my', this.my.toFixed(4));
+      const mx = this.mx.toFixed(4),
+        my = this.my.toFixed(4);
+      if (mx !== this.mxS || my !== this.myS) {
+        this.mxS = mx;
+        this.myS = my;
+        if (!this.ptr) this.ptr = this.pointerEls();
+        this.ptr.forEach((el) => {
+          el.style.setProperty('--mx', mx);
+          el.style.setProperty('--my', my);
+        });
+      }
     }
 
     if (this.vsEl) {
@@ -466,7 +499,7 @@ export class Paged {
         el.scrollTop = this.vsTarget;
         this.vsEl = null;
       } else {
-        let s = d * 0.24;
+        let s = d * this.blend(0.24);
         if (Math.abs(s) < 1) s = d > 0 ? 1 : -1;
         el.scrollTop = cur + s;
         again = true;

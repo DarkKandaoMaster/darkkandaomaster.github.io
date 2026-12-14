@@ -57,6 +57,17 @@
     </script>
     <link rel="modulepreload" href="assets/js/paged.js" />
     <link rel="modulepreload" href="assets/js/common.js" />
+    <link rel="modulepreload" href="assets/js/intro/index.js" />
+    <link rel="modulepreload" href="assets/js/intro/cutin.js" />
+    <link rel="modulepreload" href="assets/js/intro/loop.js" />
+    <link
+      rel="preload"
+      as="image"
+      href="assets/img/kd/cutin.webp"
+      type="image/webp"
+      fetchpriority="low"
+      media="(prefers-reduced-motion: no-preference)"
+    />
     <script type="module" src="assets/js/home.js"></script>
   </head>
   <body>
@@ -178,6 +189,16 @@
               stroke-dasharray="1.5 9"
               opacity="0.6"
             ></path>
+            <path data-calc="" stroke="none"></path>
+          </g>
+        </svg>
+        <!-- 已飞过的实线单独放一个 svg、单独成层（见 home.css 的 .kd-trail-live）：翻页时每帧只重画这一条线 -->
+        <svg
+          class="kd-trail kd-trail-live"
+          aria-hidden="true"
+          style="top: var(--ph); height: calc(var(--ph) * 6)"
+        >
+          <g data-trail-g="">
             <path
               class="kd-flown"
               data-flown=""
@@ -185,7 +206,6 @@
               stroke-width="1.8"
               opacity="0.85"
             ></path>
-            <path data-calc="" stroke="none"></path>
           </g>
         </svg>
         <div class="kd-plane" data-plane="" aria-hidden="true">
