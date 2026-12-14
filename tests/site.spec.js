@@ -5,7 +5,7 @@ import { resolve, sep } from 'node:path';
 import { pages } from '../scripts/site-files.mjs';
 
 const publicOrigin = 'https://darkkandaomaster.com';
-const newPages = ['/', '/projects', '/room', '/dorm'];
+const newPages = ['/', '/projects', '/room', '/hangout'];
 const legacyPages = ['/blog/', '/resume'];
 const publicPages = [...newPages, ...legacyPages];
 

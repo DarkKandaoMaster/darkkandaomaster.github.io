@@ -9,7 +9,7 @@
 | `index.html`    | 首页：首屏壁纸、打招呼、经历、AI 对我的评价、相册、提问墙、联系方式（宽屏一屏一页翻页） |
 | `projects.html` | 作品：QuickSay、LineHush、Agent Skills、小脚本和其它项目（宽屏一屏一页翻页）            |
 | `room.html`     | 3D 房间：屋里的物件对应网站的各个板块，没有 WebGL 时显示截图和清单                      |
-| `dorm.html`     | 推门之后：房间门后面的 2D 小屋，可以让小人走动、坐下、打招呼、扔纸飞机                  |
+| `hangout.html`  | 推门之后：房间门后面的 2D 小屋，可以让小人走动、坐下、打招呼、扔纸飞机                  |
 | `blog/`         | 博客（暂时没有文章，目前不在导航里）                                                    |
 | `resume.html`   | 公开版简历（隐去真实姓名和电话），可下载 PDF                                            |
 | `404.html`      | 找不到页面                                                                              |
@@ -56,17 +56,17 @@ npm run build
 
 ## 更新内容
 
-| 内容                                               | 位置                                                                                                         |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| 首页文字、时间线、相册、提问墙的置顶便签、联系方式 | `index.html`                                                                                                 |
-| 首页那句会换的话、用量热力图的数据                 | `assets/js/home.js`                                                                                          |
-| 作品（Star 数、下载数、版本号是手写在页面里的）    | `projects.html`                                                                                              |
-| 房间里的物件和说明                                 | `assets/js/room.js` 的 `ITEMS`，以及 `room.html` 里无脚本时的清单                                            |
-| 推门之后：小人说的话、展品                         | `assets/js/dorm.js`、`dorm.html`                                                                             |
-| 简历                                               | `resume.html`                                                                                                |
-| 四个新页面的样式和交互                             | `assets/css/base.css`（四页共用），以及 `assets/css/` 和 `assets/js/` 下的 `home` / `work` / `room` / `dorm` |
-| 「你好」页的开场动画                               | `assets/js/intro/`                                                                                           |
-| 简历、404、博客的样式和交互                        | `assets/css/site.css`、`assets/css/resume.css`、`assets/js/site.js`（博客顶栏的时钟和滚动分隔线）            |
+| 内容                                               | 位置                                                                                                                                               |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 首页文字、时间线、相册、提问墙的置顶便签、联系方式 | `index.html`                                                                                                                                       |
+| 首页那句会换的话、用量热力图的数据                 | `assets/js/home.js`                                                                                                                                |
+| 作品（Star 数、下载数、版本号是手写在页面里的）    | `projects.html`                                                                                                                                    |
+| 房间里的物件和说明                                 | `assets/js/room.js` 的 `ITEMS`，以及 `room.html` 里无脚本时的清单                                                                                  |
+| 推门之后：小人说的话、展品                         | `assets/js/dorm.js`、`hangout.html`                                                                                                                |
+| 简历                                               | `resume.html`                                                                                                                                      |
+| 四个新页面的样式和交互                             | `assets/css/base.css`（四页共用），以及 `assets/css/` 和 `assets/js/` 下的 `home` / `work` / `room` / `dorm`（分别对应首页、作品、房间、推门之后） |
+| 「你好」页的开场动画                               | `assets/js/intro/`                                                                                                                                 |
+| 简历、404、博客的样式和交互                        | `assets/css/site.css`、`assets/css/resume.css`、`assets/js/site.js`（博客顶栏的时钟和滚动分隔线）                                                  |
 
 提问墙用本仓库的 GitHub Issues 记录，不需要后端：
 

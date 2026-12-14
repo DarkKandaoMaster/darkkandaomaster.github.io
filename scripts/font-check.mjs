@@ -11,7 +11,7 @@ const pages = [
   '',
   'projects.html',
   'room.html',
-  'dorm.html',
+  'hangout.html',
   'resume.html',
   'blog/',
   'missing-page',

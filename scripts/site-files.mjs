@@ -3,7 +3,7 @@ export const pages = [
   'index.html',
   'projects.html',
   'room.html',
-  'dorm.html',
+  'hangout.html',
   'resume.html',
   '404.html',
   'blog/index.html',

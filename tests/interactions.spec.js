@@ -36,7 +36,7 @@ test('从房间推门进入小屋，再从小屋返回 3D 房间', async ({ page
     const href = await page.locator('a.rm-door').getAttribute('href');
     await page.goto(new URL(href, page.url()).href);
   }
-  await expect(page).toHaveURL(/\/dorm$/);
+  await expect(page).toHaveURL(/\/hangout$/);
   await expect(page.locator('h1')).toHaveText('推门之后');
 
   await page.getByRole('link', { name: /回(?:到)? 3D 房间/ }).click();

@@ -14,7 +14,7 @@ test('小屋只有你和站长，操作时只加载本站静态文件', async ({
   });
   page.on('request', (request) => requests.push(request));
 
-  await page.goto('/dorm');
+  await page.goto('/hangout');
   const heading = page.getByRole('heading', { level: 1 });
   await expect(heading).toHaveCount(1);
   await expect(heading).toHaveText('推门之后');
@@ -74,7 +74,7 @@ test('小屋只有你和站长，操作时只加载本站静态文件', async ({
   for (const request of requests) {
     const url = new URL(request.url());
     expect(url.origin, request.url()).toBe(origin);
-    expect(url.pathname, request.url()).toMatch(/^\/(?:dorm|assets\/.+)$/);
+    expect(url.pathname, request.url()).toMatch(/^\/(?:hangout|assets\/.+)$/);
     expect(url.search, request.url()).toBe('');
     expect(request.method(), request.url()).toBe('GET');
   }
@@ -82,7 +82,7 @@ test('小屋只有你和站长，操作时只加载本站静态文件', async ({
 });
 
 test('打招呼后站长挥手回应，说完接着打字，几句话轮流说', async ({ page }) => {
-  await page.goto('/dorm');
+  await page.goto('/hangout');
   const host = page.locator('.kd-host');
   const wave = page.getByRole('button', { name: '打招呼' });
   await expect(host).toHaveAttribute('data-act', 'type');
@@ -98,7 +98,7 @@ test('打招呼后站长挥手回应，说完接着打字，几句话轮流说',
 
 test('减少动效时站长不挥手，但仍然回话', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/dorm');
+  await page.goto('/hangout');
   await page.getByRole('button', { name: '打招呼' }).press('Enter');
   await expect(page.locator('.kd-host .kd-say')).toHaveText('你好呀～');
   await expect(page.locator('.kd-host')).toHaveAttribute('data-act', 'type');
@@ -106,7 +106,7 @@ test('减少动效时站长不挥手，但仍然回话', async ({ page }) => {
 
 test('满 48 架时继续发射并回收最早的一架', async ({ page }) => {
   await page.clock.install();
-  await page.goto('/dorm');
+  await page.goto('/hangout');
   const button = page.getByRole('button', { name: '扔纸飞机' });
   await expect(button).toBeEnabled();
   await button.evaluate((button) => {
@@ -141,7 +141,7 @@ test('满 48 架时继续发射并回收最早的一架', async ({ page }) => {
 });
 
 test('人数入口能按实际人数更新访客并恢复未知状态', async ({ page }) => {
-  await page.goto('/dorm');
+  await page.goto('/hangout');
   await page.evaluate(async () => {
     const { setOnline } = await import('/assets/js/dorm.js');
     setOnline(12);
@@ -160,7 +160,7 @@ test.describe('禁用脚本', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
 
   test('小屋和小人静止显示，三件展品的说明可以滚动阅读', async ({ page }) => {
-    await page.goto('/dorm');
+    await page.goto('/hangout');
     await expect(page.locator('.kd[data-js]')).toHaveCount(0);
     const house = page.locator('.kd-house');
     await expect(house).toBeInViewport({ ratio: 0.8 });
@@ -186,7 +186,7 @@ test.describe('禁用脚本', () => {
 for (const width of [320, 390, 768, 1024, 1440]) {
   test(`${width}px 宽无横向滚动`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/dorm');
+    await page.goto('/hangout');
     await expect(page.locator('.kd-house')).toBeVisible();
     const [content, viewport] = await page.evaluate(() => [
       document.documentElement.scrollWidth,
@@ -198,7 +198,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 
 test('减少动效时可以键盘移动，页面和展品卡片通过 axe 检查', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/dorm');
+  await page.goto('/hangout');
   await expect(page.locator('.kd[data-reduced][data-go]')).toBeVisible();
 
   const floor = page.getByRole('button', { name: /^二楼/ });

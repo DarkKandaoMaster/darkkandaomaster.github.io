@@ -40,7 +40,7 @@ async function expectFallback(page) {
     if (href) await expect(row.getByRole('link')).toHaveAttribute('href', href);
     else await expect(row.getByRole('link')).toHaveCount(0);
   }
-  await expect(fallback.getByRole('link', { name: '推门' })).toHaveAttribute('href', 'dorm');
+  await expect(fallback.getByRole('link', { name: '推门' })).toHaveAttribute('href', 'hangout');
 }
 
 test('房间页加载正常，保留一个一级标题', async ({ page }) => {
@@ -126,7 +126,7 @@ test('键盘可打开、切换和收起卡片，已读灯按物件保存', async
   await expect(window).toBeFocused();
 
   const door = page.getByRole('link', { name: '门', exact: true });
-  await expect(door).toHaveAttribute('href', 'dorm');
+  await expect(door).toHaveAttribute('href', 'hangout');
   await door.focus();
   await expect(page.locator('.kd')).toHaveAttribute('data-door', '');
   await diary.focus();
