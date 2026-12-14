@@ -1,5 +1,6 @@
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 // 缺字检查：打开每个页面，找出实际用「Kandao Song / Kandao Serif」显示的字（含 ::before / ::after
@@ -92,6 +93,31 @@ try {
   }
 } finally {
   await browser.close();
+}
+
+// 脚本里写着、但打开页面时还没显示出来的字（比如首页轮换的句子还没轮到）：
+// 把脚本里引号中的字也查一遍。和 subset-fonts.py 一样，整行注释不算。
+const scripts = {
+  'Kandao Song': ['home', 'work', 'room', 'dorm'],
+  'Kandao Serif': ['site'],
+};
+for (const [family, names] of Object.entries(scripts)) {
+  for (const name of names) {
+    const code = readFileSync(resolve(root, `assets/js/${name}.js`), 'utf8')
+      .split('\n')
+      .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
+      .join('\n');
+    const text = (code.match(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g) || [])
+      .join('')
+      .replace(/[\x00-\x7f]/g, '');
+    const miss = [...new Set(text)].filter(
+      (ch) => ch.trim() && !fonts[family].has(ch.codePointAt(0)),
+    );
+    console.log(
+      `assets/js/${name}.js 里的字 · ${family}：用到 ${new Set(text).size} 个字，缺 ${miss.length} 个 ${miss.join('')}`,
+    );
+    bad += miss.length;
+  }
 }
 console.log(bad ? `有 ${bad} 处缺字` : '没有缺字');
 if (bad) process.exit(1);
